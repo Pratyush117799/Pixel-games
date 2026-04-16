@@ -1,0 +1,67 @@
+previous prompts used to build the game: 
+
+build a pixel game - old 1990s style game like the old pokemon games. Add a main character - boy/girl who roams around an indian city- New Delhi and is a student. Make him role play his life as an adventure and thrill
+
+Expand the game map. Make it more engaging. Add more features and missions in the game. Make doors in each house. Other humans in the game to whom I can talk to and give them a challenge to an adventurous philosphy debate. If I win, I earn money and xp, else I lose money. Make me start initially with 5000 rupees in cash. Minimum amount to play a challlenge: 200 rupees. Loss amount: half of the amount of challenge. Win amount: 2 times amount of challenge. More amount and profit for tough challenges. Include tihar jail, parliament sections in the game too
+
+Amazing! superb, Loved it. But, now, let's make it more interesting, expand the current map 10 times. Add more exclusive features. Be creative and think what all to be added. Just like parliament and tihar jail, add a Auditorium called "Intellects club". There will be 11 intellectuals , each one will ask me 3 questions from various subjects : philosphy,maths, general science,history,Indian philosphy,ancient indian history. If I answer 25 questions correctly (out of total 33), I will qualify to be a part of the intellects club which is a premium organisation giving me exclusive access to make 1 visit/day to parliament and debate with home minisiter and a member of parliament on Indian constiution and policies. Add a 3 friends of mine in the locality whose houses I can visit and talk to them and play games with them like X-0(add a game engine).
+  Scrolling Camera: The map is now mathematically massive (8000 grid tiles total). The camera logically follows you around, revealing the world as you walk instead of trapping you on one screen.
+The Intellects Club (Center of the Map - Purple Building):
+Enter it to find 11 Intellectual NPCs.
+I have hand-written 33 unique questions spanning Mathematics, Physics, History, Ancient India, Philosophy, and General Science.
+A live HUD tracker tracks your club qualification progress (0/33).
+The Parliament Debate (Top Left - White Building):
+If you try to enter without 25 correct answers from the Club, you are denied entry.
+Once qualified, you meet the Home Minister and Senior MP. They ask Indian Polity and Constitution questions. Passing a bill gives you massive cash and XP (₹2000 and 500 XP).
+Day & Night Mechanics:
+You can only debate in parliament 1 time per day.
+If you want to go back, you must walk to your house (Bottom Right, far corner) and "knock" on the door to sleep, which increments your Day Counter and resets your Parliament pass.
+Tic-Tac-Toe Minigame with Friends:
+Along the bottom residential road, there are 3 friends waiting. Talk to them and the RPG engine shifts into a custom HTML CSS Tic-Tac-Toe engine, where you play as X and the AI plays as O.
+
+I have added the Security Guard right outside the door to the Intellects Club. The door is now completely locked until you interact with him. He will explain the rules, and if you agree to pay the ₹2500 entry fee, he will unlock the club and teleport you inside so the debate challenge can instantly begin.
+I also made sure to re-add Mom's Emergency Funds. Since the fee is ₹2500, if you ever lose your money betting on the streets or in Tic-Tac-Toe, you can always visit your Mom at home to get emergency cash so you are never soft-locked out of the game.
+
+
+What's New & Fixed:
+Zero Crashes: The modal engine is now bulletproof. Variables are strictly defined, so talking to the Guard will perfectly open the payment screen without freezing.
+Interactive Sidebar: Added the "Call Taxi (₹5)" button to the left sidebar menu so you can instantly fast-travel across the huge map anytime you want without walking!
+The Benefit of the Car: If you buy the Car from the Shop, you no longer have to pay ₹5. All taxi fast-travels become permanently FREE ("Drive Car" instead of "Call Taxi"). This completely prevents the wall-clipping bugs that happened when increasing movement speed.
+Signboards & Labels: Floating yellow text now hovers over all major buildings (Delhi University, Parliament, etc.). I also added wooden Signboards (🪧) at road intersections—walk up and press SPACE to read directions!
+
+ DELHI DIARIES: ULTIMATE EDITION - Technical Handoff Document
+1. Game Overview
+Delhi Diaries is a 2D top-down, grid-based RPG written entirely in Vanilla JavaScript, HTML5 Canvas, and CSS within a single file. It mimics the classic 1990s Game Boy Pokémon style but focuses on a student’s life in New Delhi. Instead of physical combat, battles are "Debates" (multiple-choice trivia and wagers) based on philosophy, politics, and academics.
+2. Technical Stack & Architecture
+Rendering: HTML5 <canvas> (2D Context) using primitive shapes (fillRect) rather than image sprites.
+UI System: Hybrid. The game world renders on the Canvas, but all Menus, HUDs, and Dialogue Boxes are HTML DOM <div> overlays (absolute positioning over the canvas).
+Game Loop: The game currently uses an Event-Driven Loop. The canvas only redraws when a keydown event is fired. There is no continuous requestAnimationFrame loop.
+State Management: All state is held in global JavaScript variables (player, npcs, gameState, map).
+3. Core Systems Breakdown
+A. The Map & Camera Engine
+The Grid: The map is a massive 2D array (300x300 grid), where each cell holds a string identifying the tile type (e.g., 'ROAD', 'DU_FLOOR').
+Tile Size: TILE_SIZE = 40 pixels.
+The Camera: The viewport is calculated dynamically in the draw() function. It determines camX and camY to center the camera on the player, clamping at the edges of the 300x300 array.
+Building Architecture: Buildings are constructed using wall tiles (CLUB_WALL), walkable floor tiles (CLUB_FLOOR), and entry door tiles (CLUB_DOOR).
+B. Player & Collision System
+Player Object: Stores coordinates (x, y), facing direction, money, xp, level, assets (inventory), and progression flags (duStatus, hasClubMembership, etc.).
+Collision Detection: Triggered on ArrowKey input. The engine checks the target tile in the 2D map array. If the tile is in the wTiles (Walkable Tiles) array, movement is allowed. It also checks for bounding-box collisions with elements in the npcs array.
+C. The NPC & Interaction Engine
+The npcs array holds all interactable entities (Guards, Debaters, Friends, Signboards).
+Interaction Raycast: Pressing SPACE checks the tile exactly 1 grid space in front of the player (based on player.facing).
+Interaction Range Extension: If the player owns a "Car", the interaction range extends to 2 tiles to compensate for faster movement.
+D. The "Combat" (Debate/Wager) System
+Triggered by interacting with an NPC. Shifts gameState from "PLAYING" to "DEBATE" or "WAGER".
+Debate Types: Tracked via the debateType variable ("INTELLECT", "PARLIAMENT", "DU_ADMIN", "DU_STUDENT", "WAGER").
+Mechanics: Uses a multiple-choice trivia system. Wagers deduct money upfront and return 2x on win. Standard debates award static Money/XP and increment progression counters (e.g., player.intellectScore).
+E. Progression & Economy Gates
+Fast Travel (Taxi): Costs ₹5. Overridden to ₹0 if player.assets.includes("Car").
+Intellects Club: Guard requires a one-time ₹2500 fee. Answering 25/33 questions grants hasClubMembership.
+Parliament: Requires hasClubMembership. Limited to 1 debate per in-game day (player.parliamentVisitsToday).
+Delhi University (DU): Guard requires ₹1000 for a 1-day Guest Pass, or ₹1,00,000 for Permanent Admission (which first requires scoring 25/33 in the DU Admin Interview).
+
+
+Include entire maps of  the game on streets too with the current place I am standing on. Also, add side feature to battle in a shastraarth(debate) with a scholar . There are bugs in the game while running- I am unable to debate with street people. Add more features in the game. And, expand the delhi university size - 4 campus- north,west,east,south and each campus size would be double the current one's. Also, double the number of scholars and professors in each campus. Also, there doesn't seem to have classrooms, and the interview panel in the campus, so add it too. (Interview panel only for admission in specific campus) . Each panel for admission in that region's campus. Expand the entire map by 500 times. Include tihar jail, 3 malls, and when I buy a mansion, there should be the mansion's location where the taxi driver can always take me to. Include the option to start and own businesses. I can buy restuarants, start a mall at a practical price. ( 500 crore rupees for mall, 1 crore for a restaurant). I can buy around 5 mansions and even rent them after a certain xp level. New features get unlocked with increase in xp.
+
+The club took 2500 rupees as fees to enter and take the quiz. And also include the library in it. you removed it and also many other things from previous code. The library is only accessible to club memebers and to pass the quiz of club, the description and logic was stated in previous code. Also, there is no interview panel and fees submission system at the delhi university all 4 capmpus. and the driver is unable to take me to east and west campus and many other places I mentioned. Add a police station and tihar jail too. I will be asked to report to police station that a tihar jail prisoner murdered the 2 guards and ran away. for reporting and interogation(only if I answered correctly), police rewards me with many political and economic perks. I get a licensed pistol(and I can even shoot anyone with that and If I misuse it, I will be charged high penalty but high reward for shooting a prisioner when I rrandomly see him running). I also get the perk to be the youngest MP of the parliament and I will be given a cabin in the parliament also. Add 5 more ministers in the pariament. Add books in the library which contain cheat codes of the game- type pogi and press enter(you become a prisoner and become slave of tihar jail for 5 years or keep paying 70% commision of all your earnings for 7  days in game and a fixed amount of 1 crore rupees at 10% annual interest. Cheatcode 2- rich and press enter- you get 1000 crore in your account.
+

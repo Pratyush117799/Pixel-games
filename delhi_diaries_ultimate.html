@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Delhi Diaries: Ultimate Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080d18;--panel:#0f1729;--border:#1e2d45;
+  --blue:#38bdf8;--yellow:#facc15;--green:#4ade80;
+  --red:#ef4444;--purple:#c084fc;--gold:#f59e0b;--muted:#6b7280;
+  --font:'VT323',monospace;--fpx:'Press Start 2P',monospace;
+}
+body{background:var(--bg);color:#e5e7eb;font-family:var(--font);min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;padding:10px;overflow-x:hidden;}
+
+/* ── AUTH ── */
+#auth-screen{position:fixed;inset:0;
+  background:radial-gradient(ellipse at 50% 35%,#0f1f3d 0%,#040810 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;}
+.auth-glow{position:absolute;width:500px;height:500px;
+  background:radial-gradient(circle,rgba(56,189,248,.1) 0%,transparent 70%);pointer-events:none;}
+.auth-card{background:linear-gradient(135deg,#0f1729,#080d18);
+  border:2px solid #38bdf8;border-radius:4px;padding:40px 36px;
+  width:100%;max-width:440px;
+  box-shadow:0 0 60px rgba(56,189,248,.18),inset 0 0 30px rgba(56,189,248,.02);
+  text-align:center;position:relative;z-index:1;}
+.auth-pixel-title{font-family:var(--fpx);font-size:16px;color:#38bdf8;
+  text-shadow:0 0 20px rgba(56,189,248,.6),2px 2px 0 #000;
+  margin-bottom:4px;letter-spacing:2px;line-height:1.8;}
+.auth-subtitle{color:var(--muted);font-size:19px;margin-bottom:28px;}
+.auth-tabs{display:flex;margin-bottom:24px;border:1px solid var(--border);border-radius:2px;overflow:hidden;}
+.auth-tab{flex:1;padding:10px;background:none;border:none;color:var(--muted);
+  font-family:var(--font);font-size:18px;cursor:pointer;transition:.2s;}
+.auth-tab.active{background:#38bdf8;color:#000;font-weight:bold;}
+.auth-field{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;text-align:left;}
+.auth-field label{font-size:15px;color:var(--muted);}
+.auth-field input{background:#040810;border:1px solid var(--border);color:#e5e7eb;
+  font-family:var(--font);font-size:19px;padding:10px 14px;border-radius:2px;
+  outline:none;transition:border-color .2s;}
+.auth-field input:focus{border-color:#38bdf8;}
+.auth-btn{width:100%;padding:12px;background:#38bdf8;color:#000;border:none;
+  border-radius:2px;font-family:var(--font);font-size:20px;font-weight:bold;
+  cursor:pointer;margin-top:6px;transition:.2s;}
+.auth-btn:hover{background:#7dd3fc;transform:translateY(-1px);}
+.auth-error{color:#ef4444;font-size:16px;min-height:20px;margin-top:10px;}
+.auth-guest{margin-top:16px;font-size:16px;color:var(--muted);cursor:pointer;
+  text-decoration:underline;background:none;border:none;font-family:var(--font);}
+.auth-guest:hover{color:#e5e7eb;}
+
+/* ── GAME ── */
+#game-screen{display:none;flex-direction:column;align-items:center;width:100%;}
+.game-pixel-title{font-family:var(--fpx);font-size:11px;color:#38bdf8;
+  text-shadow:2px 2px 0 #000,0 0 20px rgba(56,189,248,.4);
+  margin-bottom:10px;letter-spacing:1px;}
+#main-layout{display:flex;flex-direction:row;gap:14px;align-items:flex-start;}
+
+/* Sidebar */
+#sidebar{width:210px;background:var(--panel);border:2px solid #38bdf8;
+  padding:12px;display:flex;flex-direction:column;gap:9px;
+  box-shadow:0 0 20px rgba(56,189,248,.1);}
+.sidebar-title{color:var(--yellow);text-align:center;font-size:21px;
+  border-bottom:2px solid var(--border);padding-bottom:7px;}
+.sidebar-btn{background:#0d2247;color:#93c5fd;border:2px solid #38bdf8;
+  padding:9px;font-family:var(--font);font-size:15px;cursor:pointer;
+  text-align:center;transition:.15s;width:100%;}
+.sidebar-btn:hover{background:#1d4ed8;color:#fff;transform:scale(1.02);}
+.sidebar-btn.green{background:#022c22;color:#6ee7b7;border-color:#4ade80;}
+.sidebar-btn.green:hover{background:#064e3b;}
+.sidebar-btn.red{background:#2d0707;color:#fca5a5;border-color:#ef4444;}
+.sidebar-btn.red:hover{background:#7f1d1d;}
+.sidebar-btn.purple{background:#180d3d;color:#c4b5fd;border-color:#8b5cf6;}
+.sidebar-btn.gold{background:#1c0a01;color:#fcd34d;border-color:#f59e0b;}
+#controls-help{background:#000;padding:9px;border:1px dashed var(--border);
+  font-size:15px;color:var(--muted);line-height:1.9;}
+#controls-help span{color:#e5e7eb;font-weight:bold;}
+#minimap-wrap{border:2px solid #38bdf8;background:#000;padding:3px;text-align:center;}
+#minimap-label{font-size:13px;color:var(--muted);margin-bottom:2px;}
+#minimapCanvas{display:block;image-rendering:pixelated;}
+#user-info{font-size:14px;color:var(--muted);text-align:center;}
+#save-status{font-size:13px;color:var(--green);text-align:center;min-height:16px;}
+
+/* HUD */
+#game-section{display:flex;flex-direction:column;}
+#hud{width:800px;background:var(--panel);padding:7px 14px;
+  border:2px solid #38bdf8;border-bottom:none;font-size:16px;}
+.hud-row{width:100%;display:flex;justify-content:space-between;
+  flex-wrap:wrap;gap:6px;margin-bottom:2px;}
+
+/* Canvas area */
+#game-container{position:relative;width:800px;height:500px;overflow:hidden;
+  border:2px solid #38bdf8;
+  box-shadow:0 0 30px rgba(56,189,248,.15);}
+#game-container::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.04) 3px,rgba(0,0,0,.04) 4px);
+  pointer-events:none;z-index:1;}
+canvas{display:block;image-rendering:pixelated;outline:none;}
+
+#location-bar{position:absolute;top:5px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.85);color:#facc15;font-family:var(--font);font-size:17px;
+  padding:3px 14px;border:1px solid #facc15;z-index:5;white-space:nowrap;
+  text-shadow:0 0 8px rgba(250,204,21,.5);}
+
+#dialogue-box{position:absolute;bottom:0;left:0;width:100%;height:110px;
+  background:rgba(8,13,24,.97);border-top:2px solid #38bdf8;
+  color:#e5e7eb;padding:12px 18px;display:none;font-size:20px;
+  font-family:var(--font);z-index:10;white-space:pre-wrap;line-height:1.5;}
+#dialogue-box .dlg-arrow{position:absolute;bottom:10px;right:14px;
+  color:#38bdf8;animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Modals */
+.modal{position:absolute;inset:0;background:rgba(0,0,0,.97);display:none;
+  flex-direction:column;justify-content:center;align-items:center;
+  z-index:20;text-align:center;padding:20px;font-family:var(--font);overflow-y:auto;}
+.modal h2{margin-bottom:8px;font-size:24px;}
+.modal h3{margin-bottom:6px;font-size:20px;}
+.question-text{color:#facc15;font-size:19px;margin:10px 0;line-height:1.6;max-width:700px;}
+.error-msg{color:#ef4444;font-size:16px;min-height:20px;margin:4px 0;}
+.success-msg{color:#4ade80;font-size:16px;min-height:20px;margin:4px 0;}
+
+.btn{background:#0d1f3d;color:#e5e7eb;border:2px solid #38bdf8;
+  padding:10px 20px;margin:3px;font-family:var(--font);font-size:17px;
+  cursor:pointer;transition:.15s;width:88%;max-width:480px;text-align:left;}
+.btn:hover{background:#1d4ed8;color:#fff;transform:scale(1.01);}
+.btn:disabled{background:#111827;color:#374151;cursor:not-allowed;border-color:#1f2937;transform:none;}
+.btn.danger{background:#2d0707;color:#fca5a5;border-color:#ef4444;}
+.btn.danger:hover{background:#7f1d1d;}
+.btn.success{background:#022c22;color:#6ee7b7;border-color:#4ade80;}
+.btn.success:hover{background:#064e3b;}
+.btn.gold{background:#1c0a01;color:#fcd34d;border-color:#f59e0b;}
+.btn.gold:hover{background:#78350f;}
+
+input[type="range"]{width:300px;margin:10px 0;accent-color:#38bdf8;}
+#cheat-input{background:#000;border:2px solid #facc15;color:#facc15;
+  font-family:var(--font);font-size:20px;padding:8px 14px;margin:8px 0;
+  width:260px;text-align:center;outline:none;}
+
+#ttt-board{display:grid;grid-template-columns:repeat(3,90px);gap:6px;margin:16px;}
+.ttt-cell{width:90px;height:90px;background:#0d1f3d;color:#e5e7eb;
+  font-family:var(--fpx);font-size:28px;display:flex;justify-content:center;
+  align-items:center;cursor:pointer;border:2px solid #38bdf8;transition:.1s;}
+.ttt-cell:hover{background:#0f172a;}
+.ttt-cell.x-mark{color:#4ade80;}
+.ttt-cell.o-mark{color:#ef4444;}
+.modal-scroll{max-height:300px;overflow-y:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;}
+
+.toast{position:fixed;bottom:24px;right:24px;background:#022c22;color:#6ee7b7;
+  border:2px solid #4ade80;font-family:var(--font);font-size:18px;
+  padding:10px 20px;z-index:500;animation:toastAnim 3.2s forwards;}
+@keyframes toastAnim{0%{opacity:0;transform:translateY(10px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ AUTH SCREEN ═══════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-glow"></div>
+  <div class="auth-card">
+    <h2 class="auth-pixel-title">DELHI<br>DIARIES</h2>
+    <p class="auth-subtitle">ULTIMATE EDITION · A Student RPG</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" id="tab-reg" onclick="switchTab('reg')">Sign Up</button>
+    </div>
+    <div id="login-form">
+      <div class="auth-field"><label>Username</label>
+        <input type="text" id="login-user" placeholder="your_username" autocomplete="username"/></div>
+      <div class="auth-field"><label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password"/></div>
+      <button class="auth-btn" id="login-btn">▶ Login</button>
+    </div>
+    <div id="reg-form" style="display:none">
+      <div class="auth-field"><label>Username (3–20 chars)</label>
+        <input type="text" id="reg-user" placeholder="choose_username" autocomplete="username"/></div>
+      <div class="auth-field"><label>Password (min 6 chars)</label>
+        <input type="password" id="reg-pass" placeholder="••••••••" autocomplete="new-password"/></div>
+      <div class="auth-field"><label>Confirm Password</label>
+        <input type="password" id="reg-pass2" placeholder="••••••••" autocomplete="new-password"/></div>
+      <button class="auth-btn" id="reg-btn">✦ Create Account</button>
+    </div>
+    <p class="auth-error" id="auth-err"></p>
+    <button class="auth-guest" id="guest-btn">Play as Guest (start new)</button>
+    <div style="margin-top:20px; text-align:left; border-top:1px solid #1e2d45; padding-top:10px;">
+      <label style="color:#facc15; font-size:14px;">Restore Save File (optional):</label><br/>
+      <input type="file" id="save-upload" accept=".txt" style="font-size:13px; margin:4px 0; color:#fff;" />
+      <button class="auth-btn" style="background:#facc15;color:#000;padding:8px;" onclick="loadGameFromFile()">📂 Load Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ GAME SCREEN ═══════════════════════ -->
+<div id="game-screen">
+  <h1 class="game-pixel-title">DELHI DIARIES: ULTIMATE EDITION</h1>
+  <div id="main-layout">
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <div class="sidebar-title">⚡ ACTIONS</div>
+      <button id="taxi-btn" class="sidebar-btn" onclick="openTravelMenu()">🚕 Call Taxi (₹5)</button>
+      <button class="sidebar-btn green" onclick="openShopMenu()">🛒 Great Mall</button>
+      <button class="sidebar-btn gold" onclick="openBusinessMenu()">🏢 Businesses</button>
+      <button class="sidebar-btn purple" onclick="openInventoryMenu()">🎒 Inventory</button>
+      <div style="margin-top:2px; border:2px dashed #facc15; padding:6px; background:#1c0a01; text-align:center;">
+        <input type="text" id="direct-cheat" placeholder="Cheat Code..." autocomplete="off"
+          style="width:100%; background:#000; color:#facc15; font-family:var(--font); font-size:16px; border:1px solid #f59e0b; padding:4px; outline:none; text-align:center; margin-bottom:4px;"
+          onkeydown="if(event.key==='Enter') window.activateDirectCheat()" />
+        <button class="sidebar-btn" style="background:#581c87;color:#e879f9;border-color:#d946ef;font-size:14px;padding:6px;" onclick="activateDirectCheat()">🔑 ACTIVATE</button>
+      </div>
+      <button id="btn-pistol" class="sidebar-btn" style="display:none;background:#b91c1c;color:#fca5a5;border-color:#ef4444" onclick="firePistol()">🔫 Fire Pistol</button>
+      <button id="btn-mpcabin" class="sidebar-btn" style="display:none;background:#f59e0b;color:#000;border-color:#fbbf24" onclick="openMpCabin()">🏛 MP Cabin</button>
+      <button id="btn-save" class="sidebar-btn" style="background:#18073d;color:#c4b5fd;border-color:#8b5cf6" onclick="saveGame()">💾 Save Game File</button>
+      <button class="sidebar-btn" style="background:#1e293b;color:#94a3b8;border-color:#475569" onclick="toggleFullScreen()">⛶ Full Screen</button>
+      <button id="btn-logout" class="sidebar-btn red">🚪 Logout</button>
+      <div id="controls-help">
+        <p><span>ARROWS</span> Move</p>
+        <p><span>SPACE</span>  Interact</p>
+        <p><span>Ctrl+S</span> Quick Save</p>
+        <hr style="border-color:#1e2d45;margin:6px 0"/>
+        <p style="color:#facc15;font-size:13px">Follow wooden signs on roads!</p>
+      </div>
+      <div id="minimap-wrap">
+        <div id="minimap-label">📍 MAP</div>
+        <canvas id="minimapCanvas" width="180" height="180"></canvas>
+      </div>
+      <div id="user-info"></div>
+      <div id="save-status"></div>
+    </div>
+
+    <!-- Game section -->
+    <div id="game-section">
+      <div id="hud">
+        <div class="hud-row">
+          <span id="day-display" style="color:#facc15">📅 Day 1</span>
+          <span id="cash-display" style="color:#4ade80">💰 ₹5,000</span>
+          <span id="xp-display" style="color:#c084fc">⭐ Lv1 | 0 XP</span>
+          <span id="loc-hud" style="color:#38bdf8">📍 Residential</span>
+        </div>
+        <div class="hud-row" style="font-size:15px">
+          <span id="club-display" style="color:#a78bfa">🏛 Club: 0/33</span>
+          <span id="du-display" style="color:#f87171">🎓 DU: None</span>
+          <span id="lib-display" style="color:#60a5fa">📚 Library: No</span>
+          <span id="mp-display" style="color:#fbbf24">🏛 MP: No</span>
+          <span id="biz-display" style="color:#6ee7b7">🏢 Biz: None</span>
+        </div>
+      </div>
+
+      <div id="game-container">
+        <canvas id="gameCanvas" width="800" height="500" tabindex="0"></canvas>
+        <div id="location-bar">Residential Colony</div>
+        <div id="dialogue-box"><span id="dlg-text">Press SPACE to interact.</span><span class="dlg-arrow">▼</span></div>
+
+        <!-- DEBATE MODAL -->
+        <div id="debate-modal" class="modal">
+          <h2 id="debate-title" style="color:#60a5fa">DEBATE</h2>
+          <div id="wager-section" style="display:none">
+            <p style="font-size:18px;margin-bottom:6px">Select your wager (Min ₹200):</p>
+            <input type="range" id="wager-slider" min="200" max="5000" step="100" value="200" oninput="updateWager()"/>
+            <h3 style="color:#4ade80">Wager: ₹<span id="wager-value">200</span></h3>
+          </div>
+          <h3 id="debate-question" class="question-text">Question?</h3>
+          <div id="modal-error" class="error-msg"></div>
+          <div id="debate-options" class="modal-scroll"></div>
+          <button id="cancel-debate-btn" class="btn danger" style="margin-top:14px;width:auto;padding:10px 24px" onclick="closeModals()">✕ Leave</button>
+        </div>
+
+        <!-- SPORTS MODAL -->
+        <div id="sports-modal" class="modal">
+          <h2 id="sports-title" style="color:#10b981; margin-bottom: 5px;">SPORTS CLUB</h2>
+          <div id="sports-image-container" style="text-align:center; padding:5px 0; max-height:220px; overflow:hidden;">
+            <img id="sports-img" src="" alt="Game Preview" style="max-height:200px; width:100%; object-fit:contain; border:2px solid #facc15; border-radius:5px;" />
+          </div>
+          <h3 id="sports-desc" class="question-text" style="color:#e5e7eb; font-size:16px; margin: 10px 0;">Play a game of Python Chess or Carrom!</h3>
+          <div id="sports-controls" style="text-align:center; margin-top:5px;"></div>
+        </div>
+
+        <!-- RESULT MODAL -->
+        <div id="result-modal" class="modal">
+          <h2 id="result-title">Result</h2>
+          <p id="result-desc" style="font-size:19px;white-space:pre-wrap;line-height:1.7;max-width:650px;margin:10px 0"></p>
+          <button class="btn success" style="width:auto;margin-top:10px" onclick="closeModals()">▶ Continue</button>
+        </div>
+
+        <!-- TIC-TAC-TOE MODAL -->
+        <div id="ttt-modal" class="modal">
+          <h2 style="color:#38bdf8">TIC-TAC-TOE</h2>
+          <p style="color:#facc15;font-size:17px">Win = +₹500 | Draw = No change | Lose = -₹200</p>
+          <h3 id="ttt-status" style="color:var(--yellow);margin:8px 0">Your Turn (X)</h3>
+          <div id="ttt-board"></div>
+          <button class="btn danger" style="width:auto" onclick="closeModals()">✕ Quit Game</button>
+        </div>
+
+        <!-- TRAVEL MODAL -->
+        <div id="travel-modal" class="modal">
+          <h2 style="color:#facc15">🚕 TRANSPORT SERVICE</h2>
+          <p id="taxi-desc" style="margin-bottom:10px;font-size:18px">Where would you like to go?</p>
+          <div id="taxi-error" class="error-msg"></div>
+          <div class="modal-scroll" id="travel-buttons"></div>
+          <button class="btn danger" style="width:auto;margin-top:10px" onclick="closeModals()">✕ Cancel</button>
+        </div>
+
+        <!-- SHOP MODAL -->
+        <div id="shop-modal" class="modal">
+          <h2 style="color:#4ade80">🛒 THE GREAT MALL</h2>
+          <p style="font-size:18px;margin-bottom:4px">Your Money: ₹<span id="shop-money"></span></p>
+          <div id="shop-error" class="error-msg"></div>
+          <div id="shop-msg" class="success-msg"></div>
+          <div class="modal-scroll">
+            <button class="btn gold" onclick="buyItem('Car',50000)">🚙 Car — ₹50,000 (FREE taxi forever!)</button>
+            <button class="btn gold" onclick="buyItem('Mansion 1',1000000)">🏰 Mansion #1 — ₹10,00,000</button>
+            <button class="btn gold" onclick="buyItem('Mansion 2',1500000)">🏯 Mansion #2 — ₹15,00,000</button>
+            <button class="btn gold" onclick="buyItem('Mansion 3',2000000)">🏛 Mansion #3 — ₹20,00,000</button>
+            <button class="btn gold" onclick="buyItem('Mansion 4',3000000)">🌟 Mansion #4 — ₹30,00,000</button>
+            <button class="btn gold" onclick="buyItem('Mansion 5',5000000)">👑 Mansion #5 — ₹50,00,000</button>
+            <button class="btn" onclick="buyItem('Private Helicopter',50000000)">🚁 Private Helicopter — ₹5,00,00,000</button>
+            <button class="btn" onclick="buyItem('Rare Encyclopedia',200000)">📚 Rare Encyclopedia — ₹2,00,000</button>
+            <button class="btn" onclick="buyItem('Designer Suit',150000)">👔 Designer Suit — ₹1,50,000</button>
+            <button class="btn" onclick="buyItem('Rolex',250000)">⌚ Gold Rolex — ₹2,50,000</button>
+            <button class="btn" onclick="buyItem('Laptop',80000)">💻 Laptop — ₹80,000 (+5 XP/day)</button>
+            <button class="btn" onclick="buyItem('Smartphone',40000)">📱 Smartphone — ₹40,000 (+2 XP/day)</button>
+            <button class="btn" onclick="buyItem('Golden Burger',10000)">🍔 Golden Burger — ₹10,000</button>
+          </div>
+          <button class="btn danger" style="width:auto;margin-top:10px" onclick="closeModals()">✕ Leave Mall</button>
+        </div>
+
+        <!-- BUSINESS MODAL -->
+        <div id="biz-modal" class="modal">
+          <h2 style="color:#6ee7b7">🏢 BUSINESS EMPIRE</h2>
+          <p style="font-size:18px;margin-bottom:4px">Money: ₹<span id="biz-money"></span></p>
+          <div id="biz-error" class="error-msg"></div>
+          <div id="biz-msg" class="success-msg"></div>
+          <h3 style="color:#facc15;font-size:17px;margin:8px 0">Start a Business:</h3>
+          <div class="modal-scroll">
+            <button class="btn success" onclick="buyBusiness('restaurant')">🍽 Restaurant — ₹1,00,00,000 | Income: ₹50,000/day</button>
+            <button class="btn success" onclick="buyBusiness('hotel')">🏨 Hotel — ₹5,00,00,000 | Income: ₹2,50,000/day</button>
+            <button class="btn success" onclick="buyBusiness('mall_biz')">🏬 Build a Mall — ₹500,00,00,000 | Income: ₹50,00,000/day</button>
+          </div>
+          <h3 style="color:#4ade80;font-size:16px;margin:10px 0">Your Portfolio:</h3>
+          <div id="biz-portfolio" style="font-size:17px;color:#6ee7b7;max-height:80px;overflow-y:auto;"></div>
+          <button class="btn danger" style="width:auto;margin-top:10px" onclick="closeModals()">✕ Close</button>
+        </div>
+
+        <!-- INVENTORY MODAL -->
+        <div id="inv-modal" class="modal">
+          <h2 style="color:#c084fc">🎒 INVENTORY &amp; STATUS</h2>
+          <div id="inv-content" style="font-size:18px;color:#e5e7eb;max-width:620px;line-height:2;text-align:left;"></div>
+          <button class="btn danger" style="width:auto;margin-top:14px" onclick="closeModals()">✕ Close</button>
+        </div>
+
+        <!-- CHEAT CODE MODAL (library) -->
+        <div id="cheat-modal" class="modal">
+          <h2 style="color:#facc15">📖 RESTRICTED LIBRARY BOOK</h2>
+          <p style="font-size:18px;color:#94a3b8;margin-bottom:8px">
+            "The book glows with forbidden knowledge..."<br/>
+            Enter the secret code:
+          </p>
+          <input type="text" id="cheat-input" placeholder="type code here" autocomplete="off"/>
+          <div id="cheat-error" class="error-msg"></div>
+          <div id="cheat-msg" class="success-msg"></div>
+          <button class="btn gold" onclick="activateCheatCode()">⚡ Activate Code</button>
+          <button class="btn danger" style="width:auto;margin-top:8px" onclick="closeModals()">✕ Close Book</button>
+        </div>
+
+        <!-- PISTOL MODAL -->
+        <div id="pistol-modal" class="modal">
+          <h2 style="color:#ef4444">🔫 ARMED ENCOUNTER</h2>
+          <p id="pistol-desc" style="font-size:19px;color:#fca5a5;margin:10px 0;max-width:600px;line-height:1.7"></p>
+          <div id="pistol-options" class="modal-scroll"></div>
+          <button class="btn danger" style="width:auto;margin-top:10px" onclick="closeModals()">✕ Back Away</button>
+        </div>
+
+      </div><!-- end game-container -->
+    </div><!-- end game-section -->
+  </div><!-- end main-layout -->
+</div><!-- end game-screen -->
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════════════
+   QUESTION BANK  — 6 categories, ~100 each
+   ═══════════════════════════════════════════════════════════════ */
+const QUESTIONS={
+philosophy:[
+{q:"Who said 'I think, therefore I am'?",o:["Kant","Descartes","Hume"],a:1},
+{q:"Author of 'The Republic'?",o:["Socrates","Aristotle","Plato"],a:2},
+{q:"Which Indian school teaches reality is pure consciousness?",o:["Nyaya","Advaita Vedanta","Vaisheshika"],a:1},
+{q:"Goal of life according to Buddhism?",o:["Moksha","Nirvana","Dharma"],a:1},
+{q:"Kant's 'Critique of Pure Reason' deals primarily with?",o:["Ethics","Epistemology","Aesthetics"],a:1},
+{q:"Nyaya school is chiefly concerned with?",o:["Logic","Ethics","Cosmology"],a:0},
+{q:"Nietzsche's 'Will to Power' appears in which work?",o:["Beyond Good and Evil","Thus Spoke Zarathustra","The Gay Science"],a:1},
+{q:"Who founded the Advaita Vedanta school?",o:["Ramanuja","Madhva","Adi Shankaracharya"],a:2},
+{q:"Plato's 'Theory of Forms' argues the world we see is?",o:["Ultimate reality","A shadow of true Forms","An illusion of gods"],a:1},
+{q:"Who wrote 'Leviathan'?",o:["John Locke","Thomas Hobbes","Rousseau"],a:1},
+{q:"Samkhya school distinguishes between?",o:["Brahman and Maya","Purusha and Prakriti","Atman and Paramatman"],a:1},
+{q:"Aristotle's 'eudaimonia' means?",o:["Pleasure","Virtue","Flourishing/happiness"],a:2},
+{q:"Who wrote 'Being and Time'?",o:["Sartre","Heidegger","Merleau-Ponty"],a:1},
+{q:"Charvaka school of Indian philosophy believes in?",o:["Absolute idealism","Materialism only","Spiritual liberation"],a:1},
+{q:"Utilitarianism was developed by?",o:["Kant","Jeremy Bentham","Hegel"],a:1},
+{q:"Bhagavad Gita is a dialogue between?",o:["Rama and Hanuman","Arjuna and Krishna","Karna and Duryodhana"],a:1},
+{q:"'Existence precedes essence' is a thesis of?",o:["Phenomenology","Existentialism","Structuralism"],a:1},
+{q:"Vedanta Sutras are attributed to?",o:["Patanjali","Badarayana","Kapila"],a:1},
+{q:"Hegel's dialectic method proceeds as?",o:["Thesis-Antithesis-Synthesis","Question-Answer-Truth","Premise-Logic-Conclusion"],a:0},
+{q:"Who authored Arthashastra?",o:["Kalidasa","Chanakya/Kautilya","Vatsyayana"],a:1},
+{q:"Yoga Sutras compiled by?",o:["Patanjali","Vyasa","Shankara"],a:0},
+{q:"In Jainism 'Ahimsa' primarily means?",o:["Non-violence","Non-attachment","Non-deception"],a:0},
+{q:"Rawls' 'veil of ignorance' determines?",o:["Principles of justice","Economic policy","Metaphysical truth"],a:0},
+{q:"Nagarjuna is associated with which Buddhist school?",o:["Theravada","Madhyamaka","Vijnanavada"],a:1},
+{q:"Who said 'Man is a political animal'?",o:["Plato","Aristotle","Socrates"],a:1},
+{q:"'The world is will and representation' — who?",o:["Nietzsche","Schopenhauer","Heidegger"],a:1},
+{q:"The four noble truths are core teaching of?",o:["Hinduism","Jainism","Buddhism"],a:2},
+{q:"Who wrote 'Groundwork for the Metaphysics of Morals'?",o:["Hume","Kant","Mill"],a:1},
+{q:"Vaisheshika school is known for?",o:["Atomism","Non-dualism","Theism"],a:0},
+{q:"Socrates was condemned for?",o:["Treason","Impiety and corrupting youth","Atheism only"],a:1},
+{q:"Gandhi's philosophy of Satyagraha means?",o:["Truth-force","Non-cooperation only","Civil disobedience only"],a:0},
+{q:"Dvaita school of Vedanta was founded by?",o:["Ramanuja","Nimbarka","Madhvacharya"],a:2},
+{q:"The Upanishads are collectively called?",o:["Vedanta","Smriti","Purana"],a:0},
+{q:"'God is dead' was declared by?",o:["Marx","Freud","Nietzsche"],a:2},
+],
+politics:[
+{q:"How many articles did original Indian Constitution have?",o:["395","448","444"],a:0},
+{q:"Article 19 guarantees?",o:["Right to equality","Six fundamental freedoms","Right against exploitation"],a:1},
+{q:"Preamble declares India a?",o:["Federal Republic","Sovereign Socialist Secular Republic","Democratic Theocracy"],a:1},
+{q:"Father of the Indian Constitution?",o:["Nehru","Ambedkar","Rajendra Prasad"],a:1},
+{q:"Article 370 dealt with?",o:["Punjab","Jammu & Kashmir","Nagaland"],a:1},
+{q:"Rajya Sabha also known as?",o:["House of the People","Council of States","Upper Council"],a:1},
+{q:"How many Fundamental Rights currently?",o:["7","6","8"],a:1},
+{q:"President elected by?",o:["Direct election","Electoral college of Parliament + State legislatures","Lok Sabha only"],a:1},
+{q:"Amendment adding 'Socialist' and 'Secular' to Preamble?",o:["24th","42nd","44th"],a:1},
+{q:"Article 356 relates to?",o:["National Emergency","President's Rule in states","Financial Emergency"],a:1},
+{q:"Directive Principles borrowed from?",o:["USA","Ireland","Canada"],a:1},
+{q:"Article abolishing untouchability?",o:["Article 15","Article 17","Article 21"],a:1},
+{q:"Lok Sabha maximum elected members?",o:["543","545","550"],a:0},
+{q:"Judicial review under?",o:["Article 12","Article 32","Article 13"],a:1},
+{q:"73rd Amendment deals with?",o:["Urban local bodies","Panchayati Raj","Reservation"],a:1},
+{q:"Money Bill introduced only in?",o:["Rajya Sabha","Lok Sabha","Either House"],a:1},
+{q:"'Basic Structure' doctrine established in?",o:["Golaknath case","Kesavananda Bharati case","Minerva Mills case"],a:1},
+{q:"'Right to Education' added under?",o:["21A","21B","22A"],a:0},
+{q:"Anti-defection law in which schedule?",o:["8th","10th","12th"],a:1},
+{q:"Minimum age for Lok Sabha member?",o:["21","25","30"],a:1},
+{q:"Zero hour begins at?",o:["11:00 AM","12:00 noon","2:00 PM"],a:1},
+{q:"Election Commission under?",o:["Article 324","Article 315","Article 280"],a:0},
+{q:"Right to Constitutional Remedies under?",o:["Article 19","Article 32","Article 44"],a:1},
+{q:"National Emergency proclaimed under?",o:["Article 352","Article 356","Article 360"],a:0},
+{q:"Parliamentary Sovereignty associated with?",o:["India","USA","UK"],a:2},
+{q:"Languages in 8th Schedule?",o:["18","22","24"],a:1},
+{q:"Constitution adopted on?",o:["15 Aug 1947","26 Nov 1949","26 Jan 1950"],a:1},
+{q:"Right to Life guaranteed under?",o:["Article 14","Article 21","Article 19"],a:1},
+{q:"Speaker of Lok Sabha elected by?",o:["The President","Members of Lok Sabha","Both Houses"],a:1},
+{q:"NHRC established under?",o:["Protection of Human Rights Act 1993","54th Amendment","NHRC Act 1991"],a:0},
+{q:"Separation of powers in India is?",o:["Absolute like USA","Functional — not strict","Non-existent"],a:1},
+{q:"Article 44 directs state to secure?",o:["Free legal aid","Uniform Civil Code","Equal wages"],a:1},
+{q:"Finance Commission constituted every?",o:["3 years","5 years","6 years"],a:1},
+{q:"NITI Aayog replaced which body?",o:["Planning Commission","Finance Commission","NDC"],a:0},
+{q:"RTI Act enacted in?",o:["2003","2005","2007"],a:1},
+],
+science:[
+{q:"Speed of light in vacuum?",o:["3×10⁸ m/s","3×10⁵ km/s","Both are correct"],a:2},
+{q:"Powerhouse of the cell?",o:["Nucleus","Mitochondria","Ribosome"],a:1},
+{q:"Chemical symbol for Gold?",o:["Ag","Go","Au"],a:2},
+{q:"Newton's Second Law: F = ?",o:["ma","mv","mg"],a:0},
+{q:"DNA stands for?",o:["Deoxyribonucleic acid","Diribonucleic acid","Deoxyribose nucleic acid"],a:0},
+{q:"Atomic number of Carbon?",o:["6","12","8"],a:0},
+{q:"Red Planet?",o:["Venus","Jupiter","Mars"],a:2},
+{q:"SI unit of electric current?",o:["Volt","Ampere","Coulomb"],a:1},
+{q:"Photosynthesis takes place in?",o:["Mitochondria","Chloroplasts","Vacuoles"],a:1},
+{q:"Value of Pi to 2 decimal places?",o:["3.14","3.16","3.12"],a:0},
+{q:"Hardest natural substance?",o:["Platinum","Diamond","Quartz"],a:1},
+{q:"Theory of General Relativity proposed by?",o:["Newton","Bohr","Einstein"],a:2},
+{q:"Chemical formula of water?",o:["H₂O","HO₂","H₂O₂"],a:0},
+{q:"Human chromosomes pairs?",o:["23","46","24"],a:0},
+{q:"Boiling point of water at sea level?",o:["90°C","100°C","110°C"],a:1},
+{q:"Most abundant gas in Earth's atmosphere?",o:["Oxygen","Carbon dioxide","Nitrogen"],a:2},
+{q:"E=mc² relates to?",o:["Kinetic energy","Mass-energy equivalence","Gravitational PE"],a:1},
+{q:"Periodic table created by?",o:["Dalton","Mendeleev","Lavoisier"],a:1},
+{q:"Speed = ?",o:["Distance × Time","Distance / Time","Time / Distance"],a:1},
+{q:"Light-year is unit of?",o:["Time","Speed","Distance"],a:2},
+{q:"Bones in adult human body?",o:["206","208","196"],a:0},
+{q:"Splitting an atom is called?",o:["Fusion","Fission","Ionisation"],a:1},
+{q:"Vitamin produced by sunlight?",o:["Vitamin A","Vitamin C","Vitamin D"],a:2},
+{q:"Chemical symbol for Iron?",o:["Ir","Fe","In"],a:1},
+{q:"pH of pure water?",o:["5","7","9"],a:1},
+{q:"Unit of resistance?",o:["Watt","Ohm","Farad"],a:1},
+{q:"Who discovered penicillin?",o:["Fleming","Pasteur","Lister"],a:0},
+{q:"Nearest star to Earth after Sun?",o:["Betelgeuse","Alpha Centauri (Proxima)","Sirius"],a:1},
+{q:"Square root of 169?",o:["12","13","14"],a:1},
+{q:"Organ producing insulin?",o:["Liver","Kidney","Pancreas"],a:2},
+{q:"Speed of sound in air?",o:["340 m/s","3400 m/s","34 m/s"],a:0},
+{q:"Electron discovered by?",o:["Rutherford","Thomson","Bohr"],a:1},
+{q:"Human heart chambers?",o:["2","3","4"],a:2},
+{q:"Ozone layer absorbs?",o:["Infrared","X-rays","Ultraviolet"],a:2},
+{q:"Gravity on Moon vs Earth?",o:["1/2","1/6","1/4"],a:1},
+],
+history:[
+{q:"India gained independence on?",o:["26 Jan 1947","15 Aug 1947","15 Aug 1948"],a:1},
+{q:"First Prime Minister of India?",o:["Vallabhbhai Patel","B.R. Ambedkar","Jawaharlal Nehru"],a:2},
+{q:"Battle of Panipat 1526 between?",o:["Akbar and Hemu","Babur and Ibrahim Lodi","Humayun and Sher Shah"],a:1},
+{q:"Indus Valley Civilisation flourished around?",o:["3000–1300 BCE","1000–500 BCE","500 BCE–200 CE"],a:0},
+{q:"Ashoka belonged to which dynasty?",o:["Gupta","Maurya","Nanda"],a:1},
+{q:"Mughal Empire founded by?",o:["Humayun","Akbar","Babur"],a:2},
+{q:"Who wrote 'Discovery of India'?",o:["Gandhi","Nehru","Tagore"],a:1},
+{q:"First War of Indian Independence?",o:["1857","1905","1919"],a:0},
+{q:"Chandragupta Maurya's empire advised by?",o:["Kalidasa","Chanakya","Aryabhata"],a:1},
+{q:"Quit India Movement launched in?",o:["1940","1942","1944"],a:1},
+{q:"Sikhism founded by?",o:["Guru Nanak","Guru Gobind Singh","Guru Arjan"],a:0},
+{q:"Dandi March (Salt March) was in?",o:["1928","1930","1932"],a:1},
+{q:"Last Mughal Emperor?",o:["Aurangzeb","Bahadur Shah I","Bahadur Shah Zafar"],a:2},
+{q:"Partition 1947 created which two nations?",o:["India and Pakistan","India, Pakistan and Bangladesh","India and Ceylon"],a:0},
+{q:"World War II ended in?",o:["1943","1945","1944"],a:1},
+{q:"French Revolution began in?",o:["1776","1789","1792"],a:1},
+{q:"Rowlatt Act 1919 authorised?",o:["Partition of Bengal","Imprisonment without trial","JB massacre"],a:1},
+{q:"Jallianwala Bagh massacre in?",o:["1917","1919","1921"],a:1},
+{q:"First woman Prime Minister of India?",o:["Sonia Gandhi","Vijaya Lakshmi Pandit","Indira Gandhi"],a:2},
+{q:"Gupta Empire known as?",o:["Dark Ages","Golden Age of India","Iron Age"],a:1},
+{q:"Battle of Plassey 1757 established British over?",o:["Punjab","Bengal","Madras"],a:1},
+{q:"Magna Carta signed in?",o:["1215","1315","1415"],a:0},
+{q:"Indian National Congress founded in?",o:["1880","1885","1890"],a:1},
+{q:"Non-Cooperation Movement suspended after?",o:["Dandi March","Chauri Chaura incident","Simon Commission"],a:1},
+{q:"Harappan script remains?",o:["Fully decoded","Partially decoded","Undeciphered"],a:2},
+{q:"First atomic bomb dropped on?",o:["Nagasaki","Hiroshima","Tokyo"],a:1},
+{q:"Maratha Empire founded by?",o:["Sambhaji","Peshwa Baji Rao","Shivaji Maharaj"],a:2},
+{q:"India's first nuclear test at?",o:["Kalpakkam","Pokhran","Thumba"],a:1},
+{q:"Rani Lakshmi Bai was queen of?",o:["Jhansi","Gwalior","Bhopal"],a:0},
+{q:"'Do or Die' slogan from which movement?",o:["Non-Cooperation","Civil Disobedience","Quit India"],a:2},
+{q:"UN founded in?",o:["1944","1945","1946"],a:1},
+{q:"'Iron Man of India'?",o:["Nehru","Ambedkar","Vallabhbhai Patel"],a:2},
+{q:"East India Company established in?",o:["1600","1650","1700"],a:0},
+{q:"Gandhi assassinated on?",o:["15 Aug 1947","30 Jan 1948","2 Oct 1948"],a:1},
+],
+delhi_gk:[
+{q:"Delhi became capital of India in?",o:["1905","1911","1947"],a:1},
+{q:"Red Fort built by?",o:["Akbar","Humayun","Shah Jahan"],a:2},
+{q:"Qutub Minar located in?",o:["Mehrauli","Connaught Place","Hauz Khas"],a:0},
+{q:"India Gate commemorates soldiers of?",o:["1857 Uprising","World War I","World War II"],a:1},
+{q:"India has how many states currently?",o:["28","29","26"],a:0},
+{q:"Longest river in India?",o:["Yamuna","Brahmaputra","Ganga"],a:2},
+{q:"National animal of India?",o:["Lion","Elephant","Bengal Tiger"],a:2},
+{q:"National flower of India?",o:["Rose","Lotus","Marigold"],a:1},
+{q:"Historic old city of Delhi?",o:["New Delhi","Shahjahanabad","Dilli Haat"],a:1},
+{q:"Yamuna originates from?",o:["Gangotri glacier","Yamunotri glacier","Roopkund lake"],a:1},
+{q:"National anthem written by?",o:["Bankim Chandra","Rabindranath Tagore","Subramanya Bharati"],a:1},
+{q:"'Pink City' of India?",o:["Jodhpur","Jaipur","Udaipur"],a:1},
+{q:"Indian currency issued by?",o:["Finance Ministry","Reserve Bank of India","SBI"],a:1},
+{q:"India shares longest border with?",o:["China","Pakistan","Bangladesh"],a:2},
+{q:"Rashtrapati Bhavan designed by?",o:["Herbert Baker","Edwin Lutyens","Robert Tor Russell"],a:1},
+{q:"India Union Territories count?",o:["7","8","9"],a:1},
+{q:"'City of Joy' nickname?",o:["Mumbai","Chennai","Kolkata"],a:2},
+{q:"National sport of India (official preference)?",o:["Cricket","Field Hockey","Kabaddi"],a:1},
+{q:"Delhi Metro inaugurated in?",o:["1998","2002","2005"],a:1},
+{q:"Gateway of India is in?",o:["Delhi","Chennai","Mumbai"],a:2},
+{q:"Most populous state of India?",o:["Maharashtra","Bihar","Uttar Pradesh"],a:2},
+{q:"Lotus Temple belongs to which faith?",o:["Sikh","Hindu","Bahai"],a:2},
+{q:"India's highest civilian award?",o:["Padma Shri","Bharat Ratna","Padma Vibhushan"],a:1},
+{q:"Chandni Chowk built by?",o:["Shah Jahan's daughter Jahanara","Akbar","Humayun"],a:0},
+{q:"Delhi's districts count (NCT)?",o:["9","11","13"],a:1},
+{q:"River passing through Delhi?",o:["Ganga","Yamuna","Chambal"],a:1},
+{q:"New Parliament building inaugurated in?",o:["2022","2023","2024"],a:1},
+{q:"Supreme Court of India is in?",o:["Mumbai","Kolkata","New Delhi"],a:2},
+{q:"IIT in Delhi is at?",o:["IIT Delhi (Hauz Khas)","IIT Bombay","IIT Roorkee"],a:0},
+{q:"AIIMS established in?",o:["1956","1960","1970"],a:0},
+{q:"Republic Day parade held on?",o:["Rajpath (Kartavya Path)","Aurangzeb Road","Connaught Place"],a:0},
+{q:"National bird of India?",o:["Peacock","Crane","Flamingo"],a:0},
+{q:"JNU located in?",o:["Lucknow","Delhi","Allahabad"],a:1},
+{q:"India's largest state by area?",o:["Maharashtra","Uttar Pradesh","Rajasthan"],a:2},
+],
+ancient_india:[
+{q:"The Battle of Kurukshetra described in?",o:["Ramayana","Mahabharata","Puranas"],a:1},
+{q:"Aryabhata is famous for?",o:["Concept of zero and pi","Astronomy and mathematics","Both A and B"],a:2},
+{q:"Nalanda University was situated in?",o:["Present day UP","Present day Bihar","Present day Bengal"],a:1},
+{q:"Ajanta Caves were built under patronage of?",o:["Mauryas","Guptas","Vakatakas"],a:2},
+{q:"Varahamihira was a famous?",o:["Poet","Astronomer-mathematician","Philosopher"],a:1},
+{q:"The Rigveda contains how many hymns approximately?",o:["1028","500","2000"],a:0},
+{q:"Ancient Indian surgery treatise by?",o:["Charaka","Sushruta","Dhanvantari"],a:1},
+{q:"Chandragupta Maurya defeated which Greek general?",o:["Alexander","Seleucus Nicator","Ptolemy"],a:1},
+{q:"The Panchatantra was authored by?",o:["Kalidasa","Vishnu Sharma","Valmiki"],a:1},
+{q:"Angkor Wat temple complex was built under influence of?",o:["Buddhism","Hinduism","Jainism"],a:1},
+{q:"Ancient Indian measurement system 'Hasta' refers to?",o:["A unit of time","A unit of length (cubit)","A unit of weight"],a:1},
+{q:"The city of Pataliputra was located on?",o:["River Ganga","River Yamuna","River Saraswati"],a:0},
+{q:"The first Jain Tirthankara was?",o:["Mahavira","Parsvanatha","Rishabhanatha"],a:2},
+{q:"'Mudrarakshasa' is a Sanskrit play by?",o:["Kalidasa","Vishakhadatta","Bhavabhuti"],a:1},
+{q:"The Sangam literature belongs to which region?",o:["North India","Tamil Nadu (South India)","Bengal"],a:1},
+{q:"Iron pillar at Delhi was built during?",o:["Maurya dynasty","Gupta dynasty","Kushana dynasty"],a:1},
+{q:"Who was Kalidasa's patron?",o:["Ashoka","Chandragupta II (Vikramaditya)","Harshavardhana"],a:1},
+{q:"The Brahmagupta is known for contributions to?",o:["Medicine","Mathematics and astronomy","Philosophy"],a:1},
+{q:"The concept of Shunya (zero) was formalized by?",o:["Aryabhata","Brahmagupta","Bhaskara"],a:1},
+{q:"Ancient text on governance 'Arthashastra' belongs to?",o:["Vedic period","Mauryan period","Gupta period"],a:1},
+{q:"The Harappan city Mohenjo-daro means?",o:["City of light","Mound of the dead","Great city"],a:1},
+{q:"Buddhism spread to China via which route?",o:["Maritime Silk Route","Silk Road (overland)","Both routes"],a:2},
+{q:"Vikram Samvat calendar era starts from?",o:["57 BCE","320 CE","78 CE"],a:0},
+{q:"The Kushana emperor who patronised Buddhism?",o:["Kanishka","Kujula Kadphises","Huvishka"],a:0},
+{q:"Amaravati stupa is located in?",o:["Andhra Pradesh","Odisha","Maharashtra"],a:0},
+{q:"The 'Charaka Samhita' is a treatise on?",o:["Astronomy","Ayurvedic medicine","Mathematics"],a:1},
+{q:"Ellora Caves contain monuments of how many religions?",o:["One (Hindu)","Two (Hindu+Buddhist)","Three (Hindu+Buddhist+Jain)"],a:2},
+{q:"Samudragupta was known as?",o:["Napoleon of India","Alexander of India","Ashoka reborn"],a:0},
+{q:"Taxila (Takshashila) was a famous centre for?",o:["Trade only","Higher learning","Military training"],a:1},
+{q:"The Vedic period is roughly dated to?",o:["5000–2500 BCE","1500–500 BCE","500–200 BCE"],a:1},
+{q:"First universities in ancient India were at?",o:["Nalanda and Taxila","Varanasi and Ujjain","Pataliputra and Mathura"],a:0},
+{q:"'Shakuntala' was written by?",o:["Valmiki","Kalidasa","Bhasa"],a:1},
+{q:"The Indus Valley seal most commonly depicts?",o:["An elephant","A unicorn / horned animal","A tiger"],a:1},
+{q:"Chanakya's 'Saptanga theory' describes?",o:["7 elements of the state","7 types of war","7 economic principles"],a:0},
+]
+};
+
+function getQuestions(cat,n=1){
+  let pool=cat==='all'?Object.values(QUESTIONS).flat():(QUESTIONS[cat]||QUESTIONS.delhi_gk);
+  return pool.slice().sort(()=>Math.random()-.5).slice(0,n);
+}
+function getRandomQ(cat='all'){return getQuestions(cat,1)[0];}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONSTANTS & CANVAS
+   ═══════════════════════════════════════════════════════════════ */
+const TILE_SIZE=40;
+const MAP_W=300,MAP_H=300;
+const canvas=document.getElementById('gameCanvas');
+const ctx=canvas.getContext('2d');
+const CAM_W=Math.floor(canvas.width/TILE_SIZE);  // 20
+const CAM_H=Math.floor(canvas.height/TILE_SIZE); // 12
+
+const mmCanvas=document.getElementById('minimapCanvas');
+const mmCtx=mmCanvas.getContext('2d');
+const MM_SCALE=mmCanvas.width/MAP_W; // 0.6
+
+// DOM refs
+const dialogueBox=document.getElementById('dialogue-box');
+const dlgText=document.getElementById('dlg-text');
+const debateModal=document.getElementById('debate-modal');
+const resultModal=document.getElementById('result-modal');
+const tttModal=document.getElementById('ttt-modal');
+const travelModal=document.getElementById('travel-modal');
+const shopModal=document.getElementById('shop-modal');
+const bizModal=document.getElementById('biz-modal');
+const invModal=document.getElementById('inv-modal');
+const cheatModal=document.getElementById('cheat-modal');
+const pistolModal=document.getElementById('pistol-modal');
+const wagerSlider=document.getElementById('wager-slider');
+const wagerValueTxt=document.getElementById('wager-value');
+
+/* Tile colour palette */
+const C={
+  GRASS:'#1a6b35',ROAD:'#4b5563',WATER:'#1d4ed8',
+  WALL:'#92400e',DOOR:'#fcd34d',PARK:'#15803d',
+  PARL_WALL:'#475569',PARL_FLOOR:'#e2e8f0',PARL_DOOR:'#fbbf24',
+  JAIL_WALL:'#111827',JAIL_FLOOR:'#1f2937',JAIL_BARS:'#374151',JAIL_DOOR:'#4b5563',
+  POL_WALL:'#1e3a5f',POL_FLOOR:'#bfdbfe',POL_DOOR:'#3b82f6',
+  CLUB_WALL:'#3b0764',CLUB_FLOOR:'#6d28d9',CLUB_DOOR:'#a78bfa',
+  LIB_WALL:'#1e3a8a',LIB_FLOOR:'#1d4ed8',LIB_DOOR:'#60a5fa',
+  DU_WALL:'#7f1d1d',DU_FLOOR:'#fca5a5',DU_DOOR:'#f87171',
+  DU_N_WALL:'#9a3412',DU_N_FLOOR:'#fed7aa',DU_N_DOOR:'#fb923c',
+  DU_S_WALL:'#4c1d95',DU_S_FLOOR:'#e9d5ff',DU_S_DOOR:'#c084fc',
+  DU_E_WALL:'#134e4a',DU_E_FLOOR:'#a7f3d0',DU_E_DOOR:'#34d399',
+  DU_W_WALL:'#713f12',DU_W_FLOOR:'#fef08a',DU_W_DOOR:'#facc15',
+  DU_CLASS:'#fef9c3',DU_ADMIN:'#ef4444',
+  MALL_WALL:'#064e3b',MALL_FLOOR:'#6ee7b7',MALL_DOOR:'#34d399',
+  MAN_WALL:'#78350f',MAN_FLOOR:'#fffbeb',MAN_DOOR:'#f59e0b',
+};
+
+const WALKABLE=new Set([
+  'GRASS','ROAD','DOOR','PARK',
+  'PARL_FLOOR','PARL_DOOR',
+  'JAIL_FLOOR','JAIL_DOOR',
+  'POL_FLOOR','POL_DOOR',
+  'CLUB_FLOOR','CLUB_DOOR',
+  'LIB_FLOOR','LIB_DOOR',
+  'DU_FLOOR','DU_DOOR','DU_CLASS','DU_ADMIN',
+  'DU_N_FLOOR','DU_N_DOOR',
+  'DU_S_FLOOR','DU_S_DOOR',
+  'DU_E_FLOOR','DU_E_DOOR',
+  'DU_W_FLOOR','DU_W_DOOR',
+  'MALL_FLOOR','MALL_DOOR',
+  'MAN_FLOOR','MAN_DOOR',
+]);
+
+/* ═══════════════════════════════════════════════════════════════
+   PLAYER STATE
+   ═══════════════════════════════════════════════════════════════ */
+const DEFAULT_PLAYER={
+  x:257,y:256,color:'#3b82f6',facing:'up',
+  money:5000,xp:0,level:1,day:1,
+  intellectScore:0,intellectAttempted:0,
+  hasPaidClubFee:false,hasClubMembership:false,
+  parliamentVisitsToday:0,hasLibraryPass:false,
+  duStatus:'None',guestPassDay:0,duScore:0,duAttempted:0,
+  isMp:false,mpCabinAccess:false,
+  hasPistol:false,pistolUses:0,
+  prisonerSeenNews:false,prisonerReported:false,prisonerEscapeDay:-99,
+  inJail:false,jailDaysLeft:0,
+  loanActive:false,loanDaysLeft:0,
+  businesses:[],
+  assets:[],
+  lastLocation:'Residential Colony',
+};
+let player={...DEFAULT_PLAYER};
+let currentUser='guest';
+
+let gameState='PLAYING';
+let currentOpp=null;
+let currentWager=200;
+let debateType='';
+let tttBoard=Array(9).fill('');
+let tttGameOver=false;
+let runawayPrisonerActive=false;
+window.totalPrisoners=21;
+
+/* ═══════════════════════════════════════════════════════════════
+   MAP
+   ═══════════════════════════════════════════════════════════════ */
+let map=[];
+
+function fillRect(x1,y1,w,h,t){
+  for(let y=y1;y<y1+h;y++)
+    for(let x=x1;x<x1+w;x++)
+      if(y>=0&&y<MAP_H&&x>=0&&x<MAP_W) map[y][x]=t;
+}
+function setCell(x,y,t){if(x>=0&&x<MAP_W&&y>=0&&y<MAP_H)map[y][x]=t;}
+
+function buildMap(){
+  // Base grass
+  map=Array.from({length:MAP_H},()=>Array(MAP_W).fill('GRASS'));
+
+  // ── Roads (4 wide) ──
+  // Horizontal
+  fillRect(0,0,300,4,'ROAD');
+  fillRect(0,68,300,4,'ROAD');
+  fillRect(0,140,300,4,'ROAD');
+  fillRect(0,212,300,4,'ROAD');
+  fillRect(0,280,300,4,'ROAD');
+  // Vertical
+  fillRect(0,0,4,300,'ROAD');
+  fillRect(68,0,4,300,'ROAD');
+  fillRect(140,0,4,300,'ROAD');
+  fillRect(212,0,4,300,'ROAD');
+  fillRect(280,0,4,300,'ROAD');
+
+  // ── PARLIAMENT  x[6–66], y[6–66] ──
+  fillRect(6,6,60,60,'PARL_WALL');
+  fillRect(7,7,58,58,'PARL_FLOOR');
+  // Throne room inner
+  fillRect(18,18,36,28,'PARL_WALL');
+  fillRect(19,19,34,26,'PARL_FLOOR');
+  // Door connecting to road below (y=66 connects to road y=68)
+  fillRect(34,64,4,4,'PARL_DOOR');
+  // MP Cabin area (right wing)
+  fillRect(50,10,14,20,'PARL_WALL');
+  fillRect(51,11,12,18,'PARL_FLOOR');
+
+  // ── TIHAR JAIL  x[72–138], y[6–44] ──
+  fillRect(72,6,66,38,'JAIL_WALL');
+  fillRect(73,7,64,36,'JAIL_FLOOR');
+  fillRect(73,38,64,1,'JAIL_BARS');
+  fillRect(100,42,6,4,'JAIL_DOOR');
+
+  // ── POLICE STATION  x[72–138], y[48–66] ──
+  fillRect(72,48,66,18,'POL_WALL');
+  fillRect(73,49,64,15,'POL_FLOOR');
+  fillRect(100,64,6,4,'POL_DOOR');
+
+  // ── DU NORTH CAMPUS  x[144–210], y[6–66] ──
+  fillRect(144,6,66,60,'DU_N_WALL');
+  fillRect(145,7,64,58,'DU_N_FLOOR');
+  // Classrooms
+  fillRect(148,10,18,16,'DU_CLASS');
+  fillRect(170,10,18,16,'DU_CLASS');
+  fillRect(148,30,18,16,'DU_CLASS');
+  fillRect(170,30,18,16,'DU_CLASS');
+  // Admin/Interview
+  fillRect(148,50,38,12,'DU_ADMIN');
+  // Door
+  fillRect(174,64,4,4,'DU_N_DOOR');
+
+  // ── DU EAST CAMPUS  x[216–278], y[6–66] ──
+  fillRect(216,6,62,60,'DU_E_WALL');
+  fillRect(217,7,60,58,'DU_E_FLOOR');
+  fillRect(220,10,16,14,'DU_CLASS');
+  fillRect(240,10,16,14,'DU_CLASS');
+  fillRect(220,28,16,14,'DU_CLASS');
+  fillRect(240,28,16,14,'DU_CLASS');
+  fillRect(220,46,36,14,'DU_ADMIN');
+  fillRect(244,64,4,4,'DU_E_DOOR');
+
+  // ── INTELLECTS CLUB + LIBRARY  x[6–66], y[72–138] ──
+  fillRect(6,72,60,66,'CLUB_WALL');
+  fillRect(7,73,58,64,'CLUB_FLOOR');
+  // Library wing (left)
+  fillRect(8,74,24,60,'LIB_WALL');
+  fillRect(9,75,22,58,'LIB_FLOOR');
+  fillRect(14,133,6,5,'LIB_DOOR');
+  // Club door
+  fillRect(34,136,4,4,'CLUB_DOOR');
+
+  // ── DU WEST CAMPUS  x[72–138], y[72–138] ──
+  fillRect(72,72,66,66,'DU_W_WALL');
+  fillRect(73,73,64,64,'DU_W_FLOOR');
+  fillRect(76,76,18,14,'DU_CLASS');
+  fillRect(98,76,18,14,'DU_CLASS');
+  fillRect(118,76,16,14,'DU_CLASS');
+  fillRect(76,94,18,14,'DU_CLASS');
+  fillRect(98,94,18,14,'DU_CLASS');
+  fillRect(76,112,50,14,'DU_ADMIN');
+  fillRect(100,136,6,4,'DU_W_DOOR');
+
+  // ── DU SOUTH CAMPUS  x[144–210], y[72–138] ──
+  fillRect(144,72,66,66,'DU_S_WALL');
+  fillRect(145,73,64,64,'DU_S_FLOOR');
+  fillRect(148,76,18,14,'DU_CLASS');
+  fillRect(170,76,18,14,'DU_CLASS');
+  fillRect(148,94,18,14,'DU_CLASS');
+  fillRect(170,94,18,14,'DU_CLASS');
+  fillRect(148,112,38,14,'DU_ADMIN');
+  fillRect(174,136,4,4,'DU_S_DOOR');
+
+  // ── GREAT MALL #1  x[216–278], y[72–138] ──
+  fillRect(216,72,62,66,'MALL_WALL');
+  fillRect(217,73,60,64,'MALL_FLOOR');
+  fillRect(244,136,4,4,'MALL_DOOR');
+
+  // ── MALL #2  x[6–66], y[144–210] ──
+  fillRect(6,144,60,66,'MALL_WALL');
+  fillRect(7,145,58,64,'MALL_FLOOR');
+  fillRect(34,210,4,4,'MALL_DOOR');
+
+  // ── 5 MANSIONS scattered in x[72–278], y[144–210] ──
+  const mansions=[
+    [76,148,22,22],[120,148,22,22],[166,148,22,22],[216,148,22,22],[248,148,22,22]
+  ];
+  mansions.forEach(([x,y,w,h])=>{
+    fillRect(x,y,w,h,'MAN_WALL');
+    fillRect(x+1,y+1,w-2,h-2,'MAN_FLOOR');
+    setCell(x+Math.floor(w/2),y+h-1,'MAN_DOOR');
+    setCell(x+Math.floor(w/2),y+h,'MAN_DOOR');
+  });
+
+  // ── PLAYER HOME + FRIENDS  x[214–280], y[216–278] ──
+  // Player home
+  fillRect(250,220,16,16,'WALL');
+  fillRect(251,221,14,14,'WALL');
+  fillRect(251,221,14,14,'GRASS');
+  setCell(257,236,'DOOR');
+  setCell(257,237,'DOOR');
+  // Friends houses
+  [[222,220],[234,220],[246,220]].forEach(([x,y])=>{
+    fillRect(x,y,10,12,'WALL');
+    setCell(x+5,y+12,'DOOR');
+    setCell(x+5,y+13,'DOOR');
+  });
+  // Mom's house
+  fillRect(262,220,14,14,'WALL');
+  setCell(268,234,'DOOR');
+  setCell(268,235,'DOOR');
+
+  // Park areas
+  fillRect(284,144,12,60,'PARK');
+  fillRect(6,216,60,60,'PARK');
+  fillRect(72,216,60,60,'PARK');
+  fillRect(144,216,60,60,'PARK');
+}
+
+buildMap();
+
+/* ═══════════════════════════════════════════════════════════════
+   BUILDING LABELS
+   ═══════════════════════════════════════════════════════════════ */
+const BUILDING_LABELS=[
+  {t:'PARLIAMENT OF INDIA',x:36,y:5},
+  {t:'TIHAR JAIL',x:105,y:5},
+  {t:'POLICE STATION',x:105,y:47},
+  {t:'DU NORTH CAMPUS',x:177,y:5},
+  {t:'DU EAST CAMPUS',x:247,y:5},
+  {t:'INTELLECTS CLUB & LIBRARY',x:36,y:71},
+  {t:'DU WEST CAMPUS',x:105,y:71},
+  {t:'DU SOUTH CAMPUS',x:177,y:71},
+  {t:'GREAT MALL',x:247,y:71},
+  {t:'MALL #2',x:36,y:143},
+  {t:'MANSIONS ROW',x:177,y:143},
+  {t:'YOUR HOME',x:258,y:219},
+  {t:'FRIENDS\' COLONY',x:234,y:219},
+  {t:'MOM\'S HOUSE',x:269,y:219},
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   NPCs
+   ═══════════════════════════════════════════════════════════════ */
+let npcs=[];
+
+// Intellectual subjects
+const INTELL_CATS=['philosophy','science','history','philosophy','science',
+  'history','ancient_india','ancient_india','politics','philosophy','science'];
+
+function buildNPCs(){
+  npcs=[];
+
+  // Mom
+  npcs.push({x:268,y:233,color:'#ec4899',name:'Mom',isMom:true});
+
+  // Club Guard
+  npcs.push({x:34,y:140,color:'#e2e8f0',name:'Club Guard',isClubGuard:true});
+  // Lib Guard
+  npcs.push({x:14,y:139,color:'#bfdbfe',name:'Library Guard',isLibGuard:true});
+  // Club books (cheats)
+  const cheatBooks = [
+    {code: 'chatur', desc: 'Max out Intellect/DU Scores instantly.'},
+    {code: 'ambani', desc: 'Grants enough money to buy any business.'},
+    {code: 'godmode', desc: 'Sets your Level to 100 + gives 1M XP.'},
+    {code: 'terminator', desc: 'Grants 100 Pistol Uses.'},
+    {code: 'einstein', desc: 'Instantly grants 100 Intellect.'},
+    {code: 'freedom', desc: 'Clears any jail sentence.'},
+    {code: 'politician', desc: 'Instantly becomes MP and grants Parliament access.'},
+    {code: 'teleport', desc: 'Grants a Car for free.'},
+    {code: 'graduate', desc: 'Instantly sets DU Status to Admitted.'},
+    {code: 'access', desc: 'OPEN FOR ALL: Grants Club VIP & Library pass.'}
+  ];
+  cheatBooks.forEach((cb,i)=>{
+    npcs.push({x:10+(i%4)*4,y:80+Math.floor(i/4)*10,color:'#facc15',name:'📖 Book',isLibBook:true,codeText:`Code '${cb.code}':\n${cb.desc}`});
+  });
+
+  // DU Guards (one per campus)
+  npcs.push({x:174,y:63,color:'#e2e8f0',name:'DU Guard (North)',isDUGuard:true,campus:'North'});
+  npcs.push({x:244,y:63,color:'#e2e8f0',name:'DU Guard (East)',isDUGuard:true,campus:'East'});
+  npcs.push({x:100,y:135,color:'#e2e8f0',name:'DU Guard (West)',isDUGuard:true,campus:'West'});
+  npcs.push({x:174,y:135,color:'#e2e8f0',name:'DU Guard (South)',isDUGuard:true,campus:'South'});
+  
+  // Sports Clubs
+  npcs.push({x:190, y:30, color:'#10b981', name:'♟️ DU North Sports Club', isSportsClub:true, sport:'chess'});
+  npcs.push({x:190, y:100, color:'#10b981', name:'🥏 DU South Sports Club', isSportsClub:true, sport:'carrom'});
+  npcs.push({x:100, y:240, color:'#10b981', name:'🎲 City Park Sports Club', isSportsClub:true, sport:'both'});
+
+  // Mall shopkeeper
+  npcs.push({x:250,y:90,color:'#f59e0b',name:'Mall Shopkeeper',isShop:true});
+  npcs.push({x:40,y:160,color:'#a7f3d0',name:'Mall #2 Keeper',isShop2:true});
+
+  // Police Inspector
+  npcs.push({x:100,y:58,color:'#93c5fd',name:'Inspector Singh',isPolice:true});
+
+  // Parliament: Home Minister + 5 more ministers
+  const ministers=[
+    {x:36,y:26,color:'#f87171',name:'Home Minister',minCat:'politics'},
+    {x:26,y:26,color:'#60a5fa',name:'Finance Minister',minCat:'delhi_gk'},
+    {x:46,y:26,color:'#4ade80',name:'Education Minister',minCat:'science'},
+    {x:36,y:36,color:'#c084fc',name:'Defence Minister',minCat:'history'},
+    {x:26,y:36,color:'#fbbf24',name:'Law Minister',minCat:'politics'},
+    {x:46,y:36,color:'#f472b6',name:'Ext. Affairs Minister',minCat:'ancient_india'},
+  ];
+  ministers.forEach(m=>npcs.push({...m,isMinister:true,q:getRandomQ(m.minCat),debated:false}));
+
+  // MP Cabin NPC
+  npcs.push({x:56,y:18,color:'#34d399',name:'MP Cabin Secretary',isMpCabin:true});
+
+  // Signboards
+  [
+    {x:5,y:67,msg:'⬆ Parliament (N)\n⬇ Club & Library (S)\n➡ Jail+Police (E)'},
+    {x:139,y:67,msg:'⬆ DU North (N)\n⬇ DU South (S)\n➡ DU East (E)\n⬅ DU West (W)'},
+    {x:211,y:67,msg:'⬆ DU East Campus\n⬇ Great Mall\n⬅ DU North'},
+    {x:5,y:139,msg:'⬆ Club (N)\n⬇ Mall #2 (S)\n➡ DU West/South (E)'},
+    {x:279,y:139,msg:'➡ Mansions Area\n⬆ Great Mall\n⬇ Residential'},
+    {x:211,y:279,msg:'⬆ Mansions Row\n⬅ Your Home Colony'},
+  ].forEach(s=>npcs.push({x:s.x,y:s.y,color:'#8B4513',name:'🪧',isSignboard:true,message:s.msg}));
+
+  // Friends
+  [{x:227,y:232,name:'Rahul',fn:0},{x:239,y:232,name:'Aman',fn:1},{x:251,y:232,name:'Karan',fn:2}]
+    .forEach(f=>npcs.push({...f,color:'#14b8a6',isFriend:true}));
+
+  // 11 Intellectuals inside Club
+  for(let i=0;i<11;i++){
+    npcs.push({
+      x:34+(i%5)*4, y:80+Math.floor(i/5)*8,
+      color:'#d946ef',name:`Intellectual ${i+1}`,isIntellect:true,
+      subjectCat:INTELL_CATS[i],
+      qs:[getRandomQ(INTELL_CATS[i]),getRandomQ(INTELL_CATS[i]),getRandomQ(INTELL_CATS[i])],
+      progress:0
+    });
+  }
+
+  // DU Admins (interview panels – 3 per campus)
+  const campusAdmins=[
+    {cat:'DU_N',y:55,xs:[152,160,168],floor:'DU_N_FLOOR'},
+    {cat:'DU_E',y:55,xs:[224,232,240],floor:'DU_E_FLOOR'},
+    {cat:'DU_W',y:116,xs:[80,90,100],floor:'DU_W_FLOOR'},
+    {cat:'DU_S',y:116,xs:[152,160,168],floor:'DU_S_FLOOR'},
+  ];
+  campusAdmins.forEach(ca=>{
+    ca.xs.forEach((cx,idx)=>{
+      npcs.push({x:cx,y:ca.y,color:'#ef4444',name:`Admin (${ca.cat})`,
+        isDUAdmin:true,campus:ca.cat,q:getRandomQ('science'),idx});
+    });
+  });
+
+  // DU Students/Scholars (spawn on ROAD tiles near DU boundaries)
+  const studRoads=[
+    // Around DU North
+    ...range(144,210).map(x=>({x,y:68})),
+    ...range(144,210).map(x=>({x,y:68})),
+    // Around DU West
+    ...range(72,138).map(x=>({x,y:140})),
+    // Around DU South
+    ...range(144,210).map(x=>({x,y:140})),
+    // Around DU East
+    ...range(216,278).map(x=>({x,y:68})),
+  ];
+  const shuffledRoads=studRoads.slice().sort(()=>Math.random()-.5).slice(0,40);
+  shuffledRoads.forEach(({x,y})=>{
+    npcs.push({x,y,color:'#fb923c',name:'DU Scholar',isDUStudent:true,
+      q:getRandomQ('history'),isRoaming:true,roamTimer:0});
+  });
+
+  // Street wager citizens (on road tiles)
+  const streetRoadCoords=[
+    ...range(4,66).map(x=>({x,y:70})),
+    ...range(4,66).map(x=>({x,y:142})),
+    ...range(72,138).map(x=>({x,y:70})),
+    ...range(72,138).map(x=>({x,y:142})),
+    ...range(144,210).map(x=>({x,y:212})),
+    ...range(216,278).map(x=>({x,y:212})),
+    ...range(4,66).map(y=>({x:140,y})),
+    ...range(68,140).map(y=>({x:212,y})),
+  ].filter(({x,y})=>map[y]&&map[y][x]==='ROAD');
+  const shuffledStreet=streetRoadCoords.slice().sort(()=>Math.random()-.5).slice(0,35);
+  shuffledStreet.forEach(({x,y})=>{
+    const isScholar=Math.random()<0.3;
+    npcs.push({x,y,
+      color:isScholar?'#a78bfa':'#eab308',
+      name:isScholar?'Street Scholar':'Citizen Delhi',
+      isWager:true,isShastraarth:isScholar,
+      isRoaming:true,roamTimer:Math.floor(Math.random()*30),
+    });
+  });
+}
+
+function range(a,b){const r=[];for(let i=a;i<b;i++)r.push(i);return r;}
+
+buildNPCs();
+
+/* ═══════════════════════════════════════════════════════════════
+   ROAMING AI
+   ═══════════════════════════════════════════════════════════════ */
+const DIRS=[{dx:0,dy:-1},{dx:0,dy:1},{dx:-1,dy:0},{dx:1,dy:0}];
+
+function tickNPCs(){
+  if(gameState!=='PLAYING')return;
+  npcs.forEach(n=>{
+    if(!n.isRoaming)return;
+    n.roamTimer=(n.roamTimer||0)+1;
+    if(n.roamTimer<20)return;
+    n.roamTimer=0;
+    const shuffled=DIRS.slice().sort(()=>Math.random()-.5);
+    for(const d of shuffled){
+      const nx=n.x+d.dx,ny=n.y+d.dy;
+      if(nx<0||nx>=MAP_W||ny<0||ny>=MAP_H)continue;
+      const tile=map[ny][nx];
+      if(tile!=='ROAD'&&tile!=='GRASS')continue;
+      if(npcs.find(o=>o!==n&&o.x===nx&&o.y===ny))continue;
+      if(nx===player.x&&ny===player.y)continue;
+      n.x=nx;n.y=ny;break;
+    }
+    
+    // Prisoner Crime Logic
+    if(n.isPrisonerRunaway) {
+        if(!n.crimeTimer) n.crimeTimer = 400 + Math.random()*200;
+        n.crimeTimer--;
+        if(n.crimeTimer <= 0) {
+            n.crimeTimer = 600 + Math.random()*400;
+            if(Math.random() < 0.4) {
+               // Steal
+               const stolen = Math.floor(player.money * 0.1);
+               if(stolen > 0) {
+                  player.money -= stolen;
+                  showToast(`🚨 A Prisoner stole ₹${stolen.toLocaleString('en-IN')}!`);
+                  updateHUD();
+               }
+            } else {
+               // Murder
+               const vips = npcs.filter(an => an.isMinister || an.isIntellect || an.isDUAdmin);
+               if(vips.length > 0) {
+                  const victim = vips[Math.floor(Math.random()*vips.length)];
+                  npcs = npcs.filter(an => an !== victim);
+                  showToast(`💀 NEWS: ${victim.name} was murdered by a Prisoner!`);
+               }
+            }
+        }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LOCATION DETECTION
+   ═══════════════════════════════════════════════════════════════ */
+function getLocation(){
+  const px=player.x,py=player.y;
+  if(px>=6&&px<66&&py>=6&&py<66)return'Parliament of India';
+  if(px>=72&&px<138&&py>=6&&py<44)return'Tihar Jail';
+  if(px>=72&&px<138&&py>=48&&py<66)return'Police Station';
+  if(px>=144&&px<210&&py>=6&&py<66)return'DU North Campus';
+  if(px>=216&&px<278&&py>=6&&py<66)return'DU East Campus';
+  if(px>=6&&px<66&&py>=72&&py<138)return'Intellects Club & Library';
+  if(px>=72&&px<138&&py>=72&&py<138)return'DU West Campus';
+  if(px>=144&&px<210&&py>=72&&py<138)return'DU South Campus';
+  if(px>=216&&px<278&&py>=72&&py<138)return'Great Mall';
+  if(px>=6&&px<66&&py>=144&&py<210)return'The City Mall';
+  if(px>=72&&px<278&&py>=144&&py<210)return'Mansions Row';
+  if(px>=214&&px<280&&py>=216&&py<278)return'Residential Colony';
+  if(px>=6&&px<210&&py>=216&&py<278)return'City Park';
+  return'New Delhi Streets';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GAME LOOP
+   ═══════════════════════════════════════════════════════════════ */
+let lastTick=0;
+function gameLoop(ts){
+  if(ts-lastTick>50){tickNPCs();lastTick=ts;}
+  draw();
+  drawMinimap();
+  updateLocationBar();
+  requestAnimationFrame(gameLoop);
+}
+
+function updateLocationBar(){
+  const loc=getLocation();
+  player.lastLocation=loc;
+  document.getElementById('location-bar').innerText='📍 '+loc;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INPUT
+   ═══════════════════════════════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  if(gameState==='PLAYING'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON')
+    canvas.focus();
+});
+
+window.addEventListener('keydown',e=>{
+  // INPUT focused? let it type
+  if(document.activeElement && document.activeElement.tagName==='INPUT')return;
+
+  if(gameState==='DIALOGUE'){
+    if(e.code==='Space'){
+      e.preventDefault();
+      dialogueBox.style.display='none';
+      gameState='PLAYING';
+      canvas.focus();
+    }
+    return;
+  }
+
+  if(gameState!=='PLAYING')return;
+
+  // Ctrl+S
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyS'){
+    e.preventDefault();saveGame();return;
+  }
+
+  let tx=player.x,ty=player.y;
+  if(e.code==='ArrowUp'){ty--;player.facing='up';}
+  if(e.code==='ArrowDown'){ty++;player.facing='down';}
+  if(e.code==='ArrowLeft'){tx--;player.facing='left';}
+  if(e.code==='ArrowRight'){tx++;player.facing='right';}
+
+  if(e.code==='Space'){e.preventDefault();checkInteraction();return;}
+
+  if(tx===player.x&&ty===player.y)return;
+  if(tx<0||tx>=MAP_W||ty<0||ty>=MAP_H)return;
+
+  const tile=map[ty][tx];
+  if(!WALKABLE.has(tile))return;
+
+  // Door guards — only block entering from outside
+  if(tile==='PARL_DOOR'&&!player.hasClubMembership&&!player.isMp){
+    showDialogue('Guard: HALT! You need Club VIP Membership OR be an MP to enter Parliament.');return;
+  }
+  if(tile==='CLUB_DOOR'&&!player.hasPaidClubFee){
+    showDialogue('Locked. Speak to the Club Guard nearby to pay the entry fee.');return;
+  }
+  if(tile==='LIB_DOOR'&&!player.hasLibraryPass){
+    showDialogue('Locked. You need a Library Pass. Talk to the Library Guard.');return;
+  }
+  // DU Doors — any campus
+  if((tile==='DU_N_DOOR'||tile==='DU_E_DOOR'||tile==='DU_W_DOOR'||tile==='DU_S_DOOR'||tile==='DU_DOOR')
+      &&player.duStatus==='None'){
+    showDialogue('DU Guard: Entry requires a Guest Pass (₹1000) or Admitted status. Talk to the DU Guard at the gate.');return;
+  }
+
+  // Home door — sleep
+  if(tile==='DOOR'){
+    if(tx===257&&ty>=236&&ty<=237){sleep();return;}
+    if(tx===268&&ty>=234&&ty<=235){
+      if(player.money<200){player.money+=500;showDialogue('Mom: Here is ₹500 beta. Be careful out there! 💕');updateHUD();}
+      else showDialogue('Mom: Beta, study hard! Come sleep when tired. (Walk to YOUR door to sleep.)');
+      return;
+    }
+    if(tx>=222&&tx<=256&&ty>=232&&ty<=236){
+      const friend=npcs.find(n=>n.isFriend&&Math.abs(n.x-tx)<=2&&Math.abs(n.y-ty)<=2);
+      if(friend){startTicTacToe(friend);return;}
+      showDialogue("Friend's house. Knock on the door or interact with them outside!");return;
+    }
+    showDialogue("It's someone else's house. You can't enter.");return;
+  }
+
+  if(tile==='JAIL_DOOR'&&!player.inJail){
+    showDialogue("Tihar Jail: Restricted area. Police escort required.");return;
+  }
+
+  // Check NPC collision
+  if(!npcs.find(n=>n.x===tx&&n.y===ty)){player.x=tx;player.y=ty;}
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   INTERACTION
+   ═══════════════════════════════════════════════════════════════ */
+function checkInteraction(){
+  let ix=player.x,iy=player.y;
+  if(player.facing==='up')iy--;
+  else if(player.facing==='down')iy++;
+  else if(player.facing==='left')ix--;
+  else ix++;
+
+  // Extended range if has car
+  const range_=player.assets.includes('Car')?2:1;
+  let npc=null;
+  for(let r=1;r<=range_&&!npc;r++){
+    const rx=player.x+(player.facing==='right'?r:player.facing==='left'?-r:0);
+    const ry=player.y+(player.facing==='down'?r:player.facing==='up'?-r:0);
+    npc=npcs.find(n=>n.x===rx&&n.y===ry);
+  }
+  if(!npc)npc=npcs.find(n=>n.x===ix&&n.y===iy);
+  if(!npc)return;
+
+  if(npc.isSportsClub) { window.openSportsClub(npc); return; }
+  if(npc.isSignboard){showDialogue('🪧 SIGNBOARD\n\n'+npc.message);return;}
+  if(npc.name==='Mom'||npc.isMom){handleMom();return;}
+  if(npc.isClubGuard){handleGuard('CLUB');return;}
+  if(npc.isLibGuard){handleGuard('LIB');return;}
+  if(npc.isLibBook){showDialogue('Ancient text reads:\n\n'+npc.codeText);return;}
+  if(npc.isDUGuard){handleGuard('DU',npc.campus);return;}
+  if(npc.isPolice){handlePolice();return;}
+  if(npc.isIntellect){startIntellectDebate(npc);return;}
+  if(npc.isMinister){startMinisterDebate(npc);return;}
+  if(npc.isMpCabin){handleMpCabin();return;}
+  if(npc.isDUAdmin){startDUAdminDebate(npc);return;}
+  if(npc.isDUStudent){startDUStudentDebate(npc);return;}
+  if(npc.isWager){openWagerModal(npc);return;}
+  if(npc.isFriend){startTicTacToe(npc);return;}
+  if(npc.isShop){openShopMenu();return;}
+  if(npc.isShop2){openShopMenu();return;}
+  if(npc.isPrisonerRunaway){handlePrisonerEncounter(npc);return;}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DIALOGUE & SLEEP
+   ═══════════════════════════════════════════════════════════════ */
+function showDialogue(text){
+  gameState='DIALOGUE';
+  dlgText.innerText=text;
+  dialogueBox.style.display='block';
+}
+
+function showModalError(id,msg){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerText=msg;el.style.display='block';
+  setTimeout(()=>el.style.display='none',3000);
+}
+function showModalSuccess(id,msg){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.innerText=msg;el.style.display='block';
+  setTimeout(()=>el.style.display='none',3500);
+}
+
+function sleep(){
+  if(player.inJail){
+    player.jailDaysLeft--;
+    if(player.jailDaysLeft<=0){
+      player.inJail=false;
+      showDialogue('You have served your sentence!\nYou are FREE from Tihar Jail. Welcome back.\n(Walk to the jail door to exit.)');
+    } else {
+      showDialogue(`Jail Cell: You sleep on a hard bed.\nDays remaining in sentence: ${player.jailDaysLeft}`);
+    }
+    player.day++;updateHUD();return;
+  }
+
+  player.day++;
+  player.parliamentVisitsToday=0;
+
+  // Refresh minister questions daily
+  npcs.forEach(n=>{if(n.isMinister){n.q=getRandomQ(n.minCat);n.debated=false;}});
+
+  // Refresh parliament Q for ministers (handled above)
+  // Guest pass expiry
+  if(player.duStatus==='Guest'&&player.day>player.guestPassDay+1)
+    player.duStatus='None';
+
+  // Business income
+  let totalIncome=0;
+  if(Array.isArray(player.businesses)){
+    player.businesses.forEach(b=>{
+      const info=BIZ_DATA[b];
+      if(info){totalIncome+=info.dailyIncome;}
+    });
+  }
+  // Loan tax
+  if(player.loanActive&&player.loanDaysLeft>0){
+    const tax=Math.floor(totalIncome*0.7);
+    totalIncome-=tax;
+    player.loanDaysLeft--;
+    if(player.loanDaysLeft<=0){player.loanActive=false;}
+  }
+  // MP stipend
+  if(player.isMp)totalIncome+=5000;
+  // Laptop bonus XP
+  if(player.assets.includes('Laptop'))player.xp+=5;
+
+  player.money+=totalIncome;
+
+  // Prisoner escape event
+  let escapingThisDay = Math.floor(Math.random() * 2) + 2; // 2 or 3
+  if(escapingThisDay > window.totalPrisoners) escapingThisDay = window.totalPrisoners;
+  let eventMsg='';
+  if(escapingThisDay > 0) {
+    for(let i=0; i<escapingThisDay; i++) {
+       window.totalPrisoners--;
+       spawnRunawayPrisoner();
+    }
+    eventMsg=`\n\n📰 BREAKING: ${escapingThisDay} prisoners escaped Tihar! Total active: ${npcs.filter(n=>n.isPrisonerRunaway).length}`;
+    if(!player.prisonerSeenNews) { player.prisonerSeenNews=true; player.prisonerEscapeDay=player.day; }
+  }
+
+  let msg=`You slept soundly. It is now Day ${player.day}.`;
+  if(totalIncome>0)msg+=`\n💰 Business income: +₹${totalIncome.toLocaleString('en-IN')}`;
+  if(player.isMp)msg+=`\n🏛 MP Stipend included: +₹5,000`;
+  if(msg)msg+=eventMsg;
+  showDialogue(msg);
+  updateHUD();checkLevelUp();
+}
+
+function handleMom(){
+  if(player.money<200){
+    player.money+=500;
+    showDialogue('Mom: Here beta, ₹500 for emergency! Study hard na! 💕');
+    updateHUD();
+  } else {
+    showDialogue('Mom: You have enough money beta. Go study! Come home to sleep when tired.');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   GUARDS
+   ═══════════════════════════════════════════════════════════════ */
+function handleGuard(type,campus){
+  const opt=document.getElementById('debate-options');opt.innerHTML='';
+  document.getElementById('debate-title').innerText='🔒 SECURITY GATE';
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  document.getElementById('modal-error').innerText='';
+
+  if(type==='CLUB'){
+    if(player.hasPaidClubFee){
+      showDialogue('Club Guard: You have already paid. Door is unlocked for you.\nWalk in to meet the Intellectuals and explore the Library!');return;
+    }
+    document.getElementById('debate-question').innerHTML=
+      'INTELLECTS CLUB\n\nEntry fee: ₹2,500 (one-time lifetime membership).\nGives you access to:\n• 11 Intellectuals (trivia debate)\n• National Library\n• Parliament (if score ≥ 25)';
+    opt.appendChild(_makeBtn('💳 Pay ₹2,500 Entry Fee',()=>{
+      if(player.money>=2500){
+        player.money-=2500;player.hasPaidClubFee=true;
+        closeModals();showDialogue('Club Guard: Welcome to the Intellects Club!\nYou may now meet the 11 Intellectuals and use the Library.');
+        updateHUD();
+      } else showModalError('modal-error','Not enough money! Need ₹2,500.');
+    }));
+  }
+
+  else if(type==='LIB'){
+    if(player.hasLibraryPass){showDialogue('Library Guard: Your pass is active. Walk right in!');return;}
+    document.getElementById('debate-question').innerHTML=
+      'NATIONAL LIBRARY\n\nRequires: Club Membership + ₹500 Lifetime Pass';
+    const btn=_makeBtn('📚 Pay ₹500 Library Pass',()=>{
+      if(!player.hasClubMembership&&!player.hasPaidClubFee){
+        showModalError('modal-error','You need Club Membership first!');return;
+      }
+      if(player.money>=500){
+        player.money-=500;player.hasLibraryPass=true;
+        closeModals();showDialogue('Library Guard: Welcome scholar!\nThe Library holds ancient books — and secrets.\nLook for glowing tomes inside!');updateHUD();
+      } else showModalError('modal-error','Need ₹500!');
+    });
+    if(!player.hasClubMembership&&!player.hasPaidClubFee){btn.disabled=true;btn.innerText='Need Club Membership first';}
+    opt.appendChild(btn);
+  }
+
+  else if(type==='DU'){
+    if(player.duStatus==='Admitted'){showDialogue(`DU Guard (${campus}): Welcome back, Student! Enter freely.`);return;}
+    if(player.duStatus==='Guest'){showDialogue(`DU Guard (${campus}): Guest Pass active. You may enter today.`);return;}
+    document.getElementById('debate-question').innerHTML=
+      `DU ${campus} CAMPUS\n\nOption 1: ₹1,000 Guest Pass (1 day)\nOption 2: ₹1,00,000 Permanent Admission\n(Requires passing 25 Interview questions first)`;
+    opt.appendChild(_makeBtn('🎫 Guest Pass (₹1,000 / 1 day)',()=>{
+      if(player.money>=1000){
+        player.money-=1000;player.duStatus='Guest';player.guestPassDay=player.day;
+        closeModals();showDialogue(`DU Guard: Guest Pass issued for today.\nExplore ${campus} Campus — talk to scholars & professors!`);updateHUD();
+      } else showModalError('modal-error','Need ₹1,000!');
+    }));
+    const btnPerm=_makeBtn('🎓 Permanent Admission (₹1,00,000)',()=>{
+      if(player.duScore<25){showModalError('modal-error','Pass 25 interview questions first!');return;}
+      if(player.money>=100000){
+        player.money-=100000;player.duStatus='Admitted';
+        closeModals();showDialogue('DU Guard: Congratulations! You are now a PERMANENT DU student!\nAccess all 4 campuses freely. Library access upgraded!');updateHUD();
+      } else showModalError('modal-error','Need ₹1,00,000!');
+    });
+    if(player.duScore<25){btnPerm.disabled=true;btnPerm.innerText=`Permanent (Need ${25-player.duScore} more interview Qs)`;}
+    opt.appendChild(btnPerm);
+  }
+
+  gameState='GUARD_PROMPT';
+  debateModal.style.display='flex';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   POLICE & PRISONER EVENT
+   ═══════════════════════════════════════════════════════════════ */
+function handlePolice(){
+  const opt=document.getElementById('debate-options');opt.innerHTML='';
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+
+  if(!player.prisonerSeenNews){
+    document.getElementById('debate-title').innerText='👮 POLICE STATION';
+    document.getElementById('debate-question').innerHTML=
+      'Inspector Singh: Everything is peaceful. Come back if you hear news of a crime.';
+    gameState='GUARD_PROMPT';debateModal.style.display='flex';return;
+  }
+
+  if(player.prisonerReported){
+    document.getElementById('debate-title').innerText='👮 POLICE STATION';
+    document.getElementById('debate-question').innerHTML=
+      `Inspector Singh: Thanks for your cooperation, ${player.isMp?'MP ':''} citizen!\n${player.hasPistol?'Your pistol license is active.':'Keep an eye out for that prisoner!'}\nMP Status: ${player.isMp?'✅ Active':'❌ Not yet granted'}`;
+    gameState='GUARD_PROMPT';debateModal.style.display='flex';return;
+  }
+
+  // Start prisoner interrogation
+  document.getElementById('debate-title').innerText='🚨 PRISONER ESCAPE REPORT';
+  document.getElementById('debate-question').innerHTML=
+    'Inspector Singh: We need your help! A dangerous prisoner broke out of Tihar.\nAnswer our 5 interrogation questions to qualify for government rewards.\n\nAnswering 3+ correctly unlocks:\n🔫 Licensed Pistol | 🏛 Youngest MP Title | 💰 ₹5,000/day stipend\n\nReady?';
+
+  const startBtn=_makeBtn('⚔ Start Interrogation',()=>{
+    currentOpp={_questions:getQuestions('delhi_gk',5).concat(getQuestions('history',0)),_idx:0,_correct:0};
+    const qs=getQuestions('delhi_gk',3).concat(getQuestions('history',2));
+    currentOpp._questions=qs;
+    debateType='POLICE_INTERROG';
+    opt.innerHTML='';
+    loadQuestion(qs[0]);
+    document.getElementById('debate-title').innerText='👮 INTERROGATION (1/5)';
+  });
+  opt.appendChild(startBtn);
+  gameState='DEBATE';debateModal.style.display='flex';
+}
+
+function spawnRunawayPrisoner(){
+  // Find a road tile away from player
+  const rx=140+Math.floor(Math.random()*70);
+  const ry=68+Math.floor(Math.random()*70);
+  npcs.push({x:rx,y:ry,color:'#000000',name:'🚨 Escaped Prisoner',
+    isPrisonerRunaway:true,isRoaming:true,roamTimer:0,crimeTimer:200});
+}
+
+function handlePrisonerEncounter(npc){
+  const opt=document.getElementById('debate-options');opt.innerHTML='';
+  document.getElementById('debate-title').innerText='🚨 ESCAPED PRISONER!';
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  document.getElementById('debate-question').innerHTML=
+    'You have encountered the Escaped Prisoner from Tihar Jail!\nWhat do you do?';
+
+  if(player.hasPistol&&player.pistolUses>0){
+    opt.appendChild(_makeBtn('🔫 Use Licensed Pistol (Arrest)',()=>{
+      player.pistolUses--;player.money+=15000;player.xp+=300;
+      npcs=npcs.filter(n=>!n.isPrisonerRunaway);
+      runawayPrisonerActive=false;
+      closeModals();
+      showDialogue('BOOM! You fired a warning shot.\nThe prisoner surrendered!\n\n🏆 Reward: +₹15,000 + 300 XP\nPolice arrive to take him back to Tihar.');updateHUD();
+    }));
+    opt.appendChild(_makeBtn('🤝 Call the Police (Half Reward)',()=>{
+      player.money+=5000;player.xp+=100;
+      npcs=npcs.filter(n=>!n.isPrisonerRunaway);
+      closeModals();
+      showDialogue('You pinned down the prisoner and called police!\n\n🏆 Reward: +₹5,000 + 100 XP');updateHUD();
+    }));
+  } else {
+    opt.appendChild(_makeBtn('🚔 Call the Police (from here)',()=>{
+      player.money+=3000;player.xp+=50;
+      npcs=npcs.filter(n=>!n.isPrisonerRunaway);
+      closeModals();
+      showDialogue('Police arrive and arrest the prisoner.\n\n🏆 Reward: +₹3,000 + 50 XP\n\nTip: Get a licensed pistol from Police Station for bigger rewards!');updateHUD();
+    }));
+    opt.appendChild(_makeBtn('🏃 Flee (don\'t risk it)',()=>{
+      closeModals();showDialogue('You backed away carefully. The prisoner vanished into the alleys...');
+    }));
+  }
+
+  if(player.hasPistol){
+    // Misuse warning
+    opt.appendChild(_makeBtn('⚠ [ILLEGAL] Shoot an innocent (PENALTY)',()=>{
+      player.money=Math.max(0,player.money-100000);
+      player.hasPistol=false;
+      closeModals();
+      showDialogue('WRONG! You shot an innocent bystander!\n\n💸 PENALTY: -₹1,00,000!\n🔫 Pistol CONFISCATED by police!\nYou are lucky you are not in jail!');updateHUD();
+    }));
+  }
+
+  gameState='DEBATE';debateModal.style.display='flex';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DEBATE SYSTEM
+   ═══════════════════════════════════════════════════════════════ */
+function startIntellectDebate(npc){
+  if(!player.hasPaidClubFee){showDialogue('Intellectual: You are not a club member. Pay the entry fee to the guard first!');return;}
+  if(npc.progress>=3){showDialogue(`${npc.name}: I have shared all my wisdom with you today. Come tomorrow!`);return;}
+  currentOpp=npc;debateType='INTELLECT';gameState='DEBATE';
+  document.getElementById('debate-title').innerText=`📚 ${npc.name} (${npc.progress+1}/3) — ${npc.subjectCat.replace('_',' ').toUpperCase()}`;
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='none';
+  loadQuestion(npc.qs[npc.progress]);
+  debateModal.style.display='flex';
+}
+
+function startMinisterDebate(npc){
+  if(!player.hasClubMembership&&!player.isMp){
+    showDialogue(`${npc.name}: I only debate with Club VIP members or elected MPs. Prove yourself first!`);return;
+  }
+  if(player.parliamentVisitsToday>=6){
+    showDialogue(`${npc.name}: You've debated all ministers today. Come back tomorrow.`);return;
+  }
+  currentOpp=npc;debateType='PARLIAMENT';gameState='DEBATE';
+  document.getElementById('debate-title').innerText=`🏛 DEBATE: ${npc.name}`;
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  loadQuestion(npc.q);
+  debateModal.style.display='flex';
+}
+
+function handleMpCabin(){
+  if(!player.isMp){
+    showDialogue('Secretary: This is the MP Cabin. Only elected Members of Parliament may enter.\n\nHow to become MP: Report to Police Station about the prisoner escape → pass interrogation → receive MP title!');
+    return;
+  }
+  const opt=document.getElementById('debate-options');opt.innerHTML='';
+  document.getElementById('debate-title').innerText='🏛 YOUR MP CABIN';
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  document.getElementById('debate-question').innerHTML=
+    `Welcome, Hon. MP!\n\nYour Benefits:\n✅ ₹5,000/day stipend (auto on sleep)\n✅ Free parliament access\n✅ Debate all 6 ministers\n✅ Official MP Cabin\n\nYour parliamentary score today: ${player.parliamentVisitsToday}/6 debates done`;
+
+  opt.appendChild(_makeBtn('💤 Rest in Cabin (Restore energy)',()=>{
+    player.parliamentVisitsToday=0;
+    closeModals();showDialogue('You rested in your MP Cabin.\nAll parliamentary debate slots refreshed!');
+  }));
+
+  gameState='GUARD_PROMPT';debateModal.style.display='flex';
+}
+
+function startDUAdminDebate(npc){
+  if(player.duStatus!=='Guest'&&player.duStatus!=='Admitted'){
+    showDialogue(`Prof: You need a Guest Pass or Admission to take the interview. Talk to the DU Guard at the door.`);return;
+  }
+  if(player.duScore>=25){showDialogue('Interviewer: You have already passed the interview panel! Go get your Permanent Admission at the gate.');return;}
+  currentOpp=npc;debateType='DU_ADMIN';gameState='DEBATE';
+  document.getElementById('debate-title').innerText=`🎓 DU INTERVIEW PANEL (${player.duScore}/25 cleared)`;
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  loadQuestion(npc.q);
+  debateModal.style.display='flex';
+}
+
+function startDUStudentDebate(npc){
+  if(player.duStatus==='None'){showDialogue('Scholar: Get a Guest Pass from the DU Guard first!');return;}
+  currentOpp=npc;debateType='DU_STUDENT';gameState='DEBATE';
+  document.getElementById('debate-title').innerText='📖 SHASTRAARTH - Scholar Debate';
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  loadQuestion(npc.q);
+  debateModal.style.display='flex';
+}
+
+/* BUG FIX: Complete wager flow — Confirm button deducts money before showing question */
+function openWagerModal(npc){
+  if(player.money<200){showDialogue('You need at least ₹200 to wager!');return;}
+  currentOpp=npc;debateType='WAGER';gameState='WAGER';
+
+  const opt=document.getElementById('debate-options');opt.innerHTML='';
+  const isShastraarth=npc.isShastraarth;
+  document.getElementById('debate-title').innerText=isShastraarth?'⚔ SHASTRAARTH (Scholar Debate)':'🎲 STREET WAGER';
+  document.getElementById('debate-question').innerText=
+    isShastraarth
+      ?`${npc.name}: "I challenge you to a philosophical debate! What are your stakes, scholar?"`
+      :`${npc.name}: "Think you know Delhi? Bet your money! Min ₹200 wager."`;
+  document.getElementById('wager-section').style.display='block';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  document.getElementById('modal-error').innerText='';
+
+  wagerSlider.min=200;
+  wagerSlider.max=Math.min(player.money,100000);
+  wagerSlider.value=Math.min(200,player.money);
+  updateWager();
+
+  // Confirm wager button
+  const confirmBtn=_makeBtn(`✅ Accept ${isShastraarth?'Shastraarth':'Wager'} — Stake ₹${currentWager}`,()=>{
+    currentWager=parseInt(wagerSlider.value);
+    if(currentWager<200){showModalError('modal-error','Minimum wager is ₹200!');return;}
+    if(currentWager>player.money){showModalError('modal-error','Not enough money!');return;}
+    // Deduct money upfront
+    player.money-=currentWager;updateHUD();
+    document.getElementById('wager-section').style.display='none';
+    opt.innerHTML='';
+    document.getElementById('debate-title').innerText=isShastraarth?'⚔ SHASTRAARTH QUESTION':'🎲 WAGER QUESTION';
+    const q=getRandomQ(isShastraarth?'philosophy':'all');
+    npc._wagerQ=q;
+    loadQuestion(q);
+  });
+  opt.appendChild(confirmBtn);
+
+  wagerSlider.oninput=()=>{
+    updateWager();
+    confirmBtn.innerText=`✅ Accept ${isShastraarth?'Shastraarth':'Wager'} — Stake ₹${parseInt(wagerSlider.value).toLocaleString('en-IN')}`;
+  };
+
+  debateModal.style.display='flex';
+}
+
+window.updateWager=function(){
+  currentWager=parseInt(wagerSlider.value);
+  wagerValueTxt.innerText=currentWager.toLocaleString('en-IN');
+};
+
+function loadQuestion(qObj){
+  if(!qObj){closeModals();return;}
+  document.getElementById('debate-question').innerText=qObj.q;
+  const opt=document.getElementById('debate-options');opt.innerHTML='';
+  qObj.o.forEach((o,i)=>{
+    const b=_makeBtn((i===0?'A. ':i===1?'B. ':'C. ')+o,()=>resolveDebate(i,qObj.a));
+    opt.appendChild(b);
+  });
+}
+
+window.resolveDebate=function(selected,correct){
+  debateModal.style.display='none';
+  const win=(selected===correct);
+  const title=document.getElementById('result-title');
+  const desc=document.getElementById('result-desc');
+
+  // POLICE INTERROGATION special flow
+  if(debateType==='POLICE_INTERROG'){
+    if(!currentOpp._correct)currentOpp._correct=0;
+    if(!currentOpp._idx)currentOpp._idx=0;
+    if(win)currentOpp._correct++;
+    currentOpp._idx++;
+    title.innerHTML=win?"<span style='color:#4ade80'>✅ CORRECT!</span>":"<span style='color:#ef4444'>❌ WRONG</span>";
+    desc.innerText=`Interrogation: ${currentOpp._correct}/${currentOpp._idx} correct\nQuestions remaining: ${5-currentOpp._idx}`;
+
+    if(currentOpp._idx<5&&currentOpp._questions){
+      // Continue interrogation
+      gameState='RESULT_CONTINUE';
+      resultModal.style.display='flex';
+      const contBtn=resultModal.querySelector('.btn');
+      if(contBtn)contBtn.onclick=()=>{
+        resultModal.style.display='none';
+        contBtn.onclick=closeModals; // Restore default behavior
+        const nextQ=currentOpp._questions[currentOpp._idx];
+        if(nextQ){
+          document.getElementById('debate-title').innerText=`👮 INTERROGATION (${currentOpp._idx+1}/5)`;
+          loadQuestion(nextQ);debateModal.style.display='flex';
+          gameState='DEBATE';
+        }
+      };
+      return;
+    }
+    // Final result
+    const passed=currentOpp._correct>=3;
+    player.prisonerReported=true;
+    if(passed){
+      player.hasPistol=true;player.pistolUses=10;
+      player.isMp=true;player.mpCabinAccess=true;
+      player.money+=10000;player.xp+=500;
+      title.innerHTML="<span style='color:#facc15'>🎉 MISSION ACCOMPLISHED!</span>";
+      desc.innerText=`You scored ${currentOpp._correct}/5!\n\n🔫 Licensed Pistol GRANTED (10 uses)!\n🏛 You are now the YOUNGEST MP of Parliament!\n💰 +₹10,000 Reward\n⭐ +500 XP\n₹5,000/day Parliament stipend active!\n\nVisit your MP Cabin in Parliament!`;
+    } else {
+      player.money+=2000;
+      title.innerHTML="<span style='color:#f97316'>⚠ PARTIAL SUCCESS</span>";
+      desc.innerText=`You scored ${currentOpp._correct}/5. Minimum 3 needed.\n\nNo pistol or MP title this time.\n+₹2,000 for your time and assistance.`;
+    }
+    updateHUD();resultModal.style.display='flex';gameState='RESULT';return;
+  }
+
+  // MP BILL special flow
+  if(debateType==='MP_BILL'){
+    if(win)currentOpp._correct++;
+    currentOpp._idx++;
+    title.innerHTML=win?"<span style='color:#4ade80'>✅ CORRECT!</span>":"<span style='color:#ef4444'>❌ WRONG</span>";
+    desc.innerText=`Ministers' Review: ${currentOpp._correct}/${currentOpp._idx} votes secured.`;
+
+    if(currentOpp._idx<11){
+      gameState='RESULT_CONTINUE'; resultModal.style.display='flex';
+      const contBtn=resultModal.querySelector('.btn');
+      if(contBtn)contBtn.onclick=()=>{
+        resultModal.style.display='none'; contBtn.onclick=window.closeModals;
+        const nextQ=currentOpp._questions[currentOpp._idx];
+        document.getElementById('debate-title').innerText=`⚖ MP BILL DEBATE (${currentOpp._idx+1}/11)`;
+        loadQuestion(nextQ);debateModal.style.display='flex';
+        gameState='DEBATE';
+      };
+      return;
+    }
+    
+    // Final result
+    const passed=currentOpp._correct>=6; // majority out of 11
+    if(passed){
+       title.innerHTML="<span style='color:#facc15'>📜 BILL PASSED!</span>";
+       const bill = currentOpp._bill.toLowerCase();
+       let eff = "The game engine processed your bill.\n";
+       if(bill.includes('money') || bill.includes('cash') || bill.includes('funds')) {
+           player.money += 100000; eff += "→ Added ₹1,00,000 to your funds.\n";
+       }
+       if(bill.includes('tax') || bill.includes('deduct')) {
+           player.money -= 50000; eff += "→ Deducted ₹50,000 for taxes.\n";
+       }
+       if(bill.includes('xp') || bill.includes('experience') || bill.includes('level')) {
+           player.xp += 5000; eff += "→ Granted +5000 XP.\n";
+       }
+       if(bill.includes('pistol') || bill.includes('ammo')) {
+           player.hasPistol = true; player.pistolUses += 50; eff += "→ Granted +50 Pistol ammo.\n";
+       }
+       if(bill.includes('jail') || bill.includes('prisoner')) {
+           npcs = npcs.filter(n => !n.isPrisonerRunaway);
+           eff += "→ All escaped prisoners were apprehended.\n";
+       }
+       if(eff === "The game engine processed your bill.\n") {
+           eff += "→ No recognizable keywords found. Bill noted.";
+       }
+       desc.innerText = `You won the debate!\n\n${eff}`;
+    } else {
+       title.innerHTML="<span style='color:#ef4444'>❌ BILL REJECTED</span>";
+       desc.innerText = `You only secured ${currentOpp._correct}/11 votes. The ministers rejected your bill.`;
+    }
+    updateHUD();resultModal.style.display='flex';gameState='RESULT';return;
+  }
+
+  // INTELLECT
+  if(debateType==='INTELLECT'){
+    player.intellectAttempted++;
+    if(win)player.intellectScore++;
+    currentOpp.progress++;
+    title.innerHTML=win?"<span style='color:#4ade80'>✅ CORRECT!</span>":"<span style='color:#ef4444'>❌ INCORRECT</span>";
+    desc.innerText=`Club Score: ${player.intellectScore}/${player.intellectAttempted}\nYou need 25 correct answers (out of 33 total) for VIP Parliament Access.\n\nProgress: ${player.intellectScore}/25 VIP threshold`;
+    if(player.intellectScore>=25&&!player.hasClubMembership){
+      player.hasClubMembership=true;
+      desc.innerText+='\n\n🌟 CLUB VIP ACCESS GRANTED!\nYou can now enter Parliament and debate the Ministers!';
+    }
+  }
+
+  // DU ADMIN
+  else if(debateType==='DU_ADMIN'){
+    player.duAttempted++;if(win)player.duScore++;
+    title.innerHTML=win?"<span style='color:#4ade80'>✅ CORRECT!</span>":"<span style='color:#ef4444'>❌ WRONG</span>";
+    desc.innerText=`DU Interview: ${player.duScore}/25 needed for Permanent Admission.\n${25-player.duScore} more correct answers needed.`;
+    if(player.duScore>=25)desc.innerText+='\n\n🎓 INTERVIEW PASSED! Pay ₹1,00,000 at the gate for Permanent Admission!';
+  }
+
+  // PARLIAMENT / MINISTER
+  else if(debateType==='PARLIAMENT'){
+    player.parliamentVisitsToday++;
+    currentOpp.debated=true;
+    if(win){
+      player.money+=2000;player.xp+=500;
+      title.innerHTML="<span style='color:#4ade80'>✅ POLICY PASSED!</span>";
+      desc.innerText=`Bill Approved! +₹2,000 Grant + 500 XP\n${currentOpp.name} is impressed by your arguments!`;
+    } else {
+      title.innerHTML="<span style='color:#ef4444'>❌ BILL REJECTED</span>";
+      desc.innerText=`${currentOpp.name}: Your argument was not convincing enough.`;
+    }
+  }
+
+  // DU STUDENT
+  else if(debateType==='DU_STUDENT'){
+    if(win){player.money+=1500;player.xp+=150;
+      title.innerHTML="<span style='color:#4ade80'>✅ WON!</span>";
+      desc.innerText='Scholarship Debate Won!\n+₹1,500 + 150 XP';
+    } else {
+      title.innerHTML="<span style='color:#ef4444'>❌ LOST</span>";
+      desc.innerText='The scholar outargued you this time.';
+    }
+  }
+
+  // WAGER / SHASTRAARTH (BUG FIX: money already deducted, correct math)
+  else if(debateType==='WAGER'){
+    const isShastraarth=currentOpp&&currentOpp.isShastraarth;
+    const winMult=isShastraarth?2.5:2;
+    if(win){
+      const winAmt=Math.floor(currentWager*winMult);
+      player.money+=winAmt;player.xp+=Math.floor(currentWager/5);
+      title.innerHTML=isShastraarth?"<span style='color:#facc15'>🏆 SHASTRAARTH VICTOR!</span>":"<span style='color:#4ade80'>✅ WON!</span>";
+      desc.innerText=`You won the debate!\nYou get back: ₹${winAmt.toLocaleString('en-IN')}\nNet profit: +₹${(winAmt-currentWager).toLocaleString('en-IN')}${isShastraarth?'\n\n"Truly a great philosopher!" — The crowd cheers.':''}`;
+    } else {
+      const refund=Math.floor(currentWager/2);
+      player.money+=refund;
+      title.innerHTML="<span style='color:#ef4444'>❌ LOST</span>";
+      desc.innerText=`You lost the debate.\nLost: ₹${(currentWager-refund).toLocaleString('en-IN')}\nReturned (compassion): ₹${refund.toLocaleString('en-IN')}`;
+    }
+  }
+
+  checkLevelUp();updateHUD();
+  gameState='RESULT';resultModal.style.display='flex';
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   TIC-TAC-TOE
+   ═══════════════════════════════════════════════════════════════ */
+function startTicTacToe(npc){
+  gameState='TICTACTOE';tttBoard=Array(9).fill('');tttGameOver=false;
+  document.getElementById('ttt-status').innerText=`Your Turn (X) vs ${npc.name}`;
+  document.getElementById('ttt-status').style.color='#facc15';
+  renderTTT();tttModal.style.display='flex';
+}
+
+function renderTTT(){
+  const bd=document.getElementById('ttt-board');bd.innerHTML='';
+  tttBoard.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='ttt-cell'+(c==='X'?' x-mark':c==='O'?' o-mark':'');
+    d.innerText=c;
+    d.onclick=()=>pTTTMove(i);
+    bd.appendChild(d);
+  });
+}
+
+function pTTTMove(i){
+  if(tttGameOver||tttBoard[i]!=='')return;
+  tttBoard[i]='X';renderTTT();
+  if(checkTTTWin()||tttBoard.every(c=>c!==''))return;
+  setTimeout(aTTTMove,450);
+}
+
+function aTTTMove(){
+  if(tttGameOver)return; // BUG FIX: check game over before AI moves
+  // Try to win or block
+  const empty=tttBoard.reduce((a,c,i)=>c===''?[...a,i]:a,[]);
+  if(!empty.length)return;
+  let best=null;
+  // check win for O
+  for(const idx of empty){
+    tttBoard[idx]='O';
+    if(checkTTTWin(true))return; // win triggered inside
+    tttBoard[idx]='';
+  }
+  // block X
+  for(const idx of empty){
+    tttBoard[idx]='X';
+    const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const blocking=wins.some(w=>w.every(p=>tttBoard[p]==='X'));
+    tttBoard[idx]='';
+    if(blocking){best=idx;break;}
+  }
+  if(best===null&&tttBoard[4]==='')best=4;
+  if(best===null)best=empty[Math.floor(Math.random()*empty.length)];
+  tttBoard[best]='O';
+  renderTTT();checkTTTWin();
+  if(!tttGameOver&&tttBoard.every(c=>c!=='')){
+    document.getElementById('ttt-status').innerText='DRAW! No money change.';
+  }
+}
+
+function checkTTTWin(silent=false){
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for(const w of wins){
+    if(tttBoard[w[0]]&&tttBoard[w[0]]===tttBoard[w[1]]&&tttBoard[w[0]]===tttBoard[w[2]]){
+      const winner=tttBoard[w[0]];
+      if(!silent&&!tttGameOver){
+        tttGameOver=true;
+        const st=document.getElementById('ttt-status');
+        if(winner==='X'){
+          player.money+=500;player.xp+=50;updateHUD();
+          st.innerText='🎉 X WINS! You earned ₹500 + 50 XP!';st.style.color='#4ade80';
+        } else {
+          player.money=Math.max(0,player.money-200);updateHUD();
+          st.innerText='O WINS! You lost ₹200.';st.style.color='#ef4444';
+        }
+      } else if(silent&&!tttGameOver&&winner==='O'){
+        tttGameOver=true;
+        tttBoard.forEach((_,i_)=>{});
+        renderTTT();
+        player.money=Math.max(0,player.money-200);updateHUD();
+        const st=document.getElementById('ttt-status');
+        st.innerText='O WINS! You lost ₹200.';st.style.color='#ef4444';
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TRAVEL & SHOP
+   ═══════════════════════════════════════════════════════════════ */
+window.openTravelMenu=function(){
+  if(gameState!=='PLAYING'&&gameState!=='MENU')return;
+  gameState='MENU';
+  const hasCar=player.assets.includes('Car');
+  document.getElementById('taxi-desc').innerText=
+    hasCar?'🚙 You are driving your Car — travel is FREE!':'Choose destination (₹5 per trip):';
+
+  // Build destination list dynamically
+  const destinations=[
+    {label:'🏠 Your Home (Residential)',x:257,y:256},
+    {label:'🏛 Parliament of India',x:36,y:35},
+    {label:'👮 Police Station',x:105,y:58},
+    {label:'🏛 Intellects Club & Library',x:36,y:100},
+    {label:'🎓 DU North Campus',x:177,y:35},
+    {label:'🎓 DU East Campus',x:247,y:35},
+    {label:'🎓 DU West Campus',x:105,y:105},
+    {label:'🎓 DU South Campus',x:177,y:105},
+    {label:'🛒 Great Mall',x:247,y:105},
+    {label:'🏬 City Mall (#2)',x:36,y:175},
+    {label:'🌳 City Park',x:90,y:240},
+  ];
+
+  // Add owned mansions as destinations
+  const mansionCoords=[
+    {x:87,y:169},{x:131,y:169},{x:177,y:169},{x:227,y:169},{x:259,y:169}];
+  for(let i=1;i<=5;i++){
+    if(player.assets.includes(`Mansion ${i}`)){
+      const mc=mansionCoords[i-1];
+      destinations.push({label:`🏰 Your Mansion #${i}`,x:mc.x,y:mc.y});
+    }
+  }
+
+  const container=document.getElementById('travel-buttons');
+  container.innerHTML='';
+  destinations.forEach(d=>{
+    const b=_makeBtn(d.label,()=>travelTo(d.x,d.y));
+    container.appendChild(b);
+  });
+
+  travelModal.style.display='flex';
+};
+
+window.travelTo=function(x,y){
+  const cost=player.assets.includes('Car')?0:5;
+  if(player.money<cost){showModalError('taxi-error',`Need ₹${cost} for the taxi!`);return;}
+  player.money-=cost;player.x=x;player.y=y;
+  closeModals();updateHUD();
+};
+
+window.openShopMenu=function(){
+  if(gameState!=='PLAYING'&&gameState!=='MENU')return;
+  gameState='MENU';
+  document.getElementById('shop-money').innerText=player.money.toLocaleString('en-IN');
+  document.getElementById('shop-error').innerText='';
+  document.getElementById('shop-msg').innerText='';
+  shopModal.style.display='flex';
+};
+
+window.buyItem=function(item,price){
+  if(player.assets.includes(item)){showModalError('shop-error','You already own this!');return;}
+  if(player.money>=price){
+    player.money-=price;
+    // Handle Special Items
+    if(item==='Rare Encyclopedia') { player.duScore+=10; player.intellectScore+=10; }
+    else if(item==='Golden Burger') { player.xp+=100; checkLevelUp(); }
+    else if(item==='Smartphone') player.assets.push(item);
+    else player.assets.push(item);
+
+    document.getElementById('shop-money').innerText=player.money.toLocaleString('en-IN');
+    showModalSuccess('shop-msg',`✅ Purchased: ${item}!`);
+    updateHUD();
+    if(item==='Car')document.getElementById('taxi-btn').innerText='🚙 Drive Car (FREE travel)';
+  } else {
+    showModalError('shop-error',`Need ₹${price.toLocaleString('en-IN')}! You have ₹${player.money.toLocaleString('en-IN')}.`);
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   BUSINESS SYSTEM
+   ═══════════════════════════════════════════════════════════════ */
+const BIZ_DATA={
+  restaurant:{name:'Restaurant',cost:10000000,dailyIncome:50000},
+  hotel:{name:'Hotel',cost:50000000,dailyIncome:250000},
+  mall_biz:{name:'Shopping Mall',cost:50000000000,dailyIncome:5000000},
+};
+
+window.openBusinessMenu=function(){
+  if(gameState!=='PLAYING'&&gameState!=='MENU')return;
+  gameState='MENU';
+  document.getElementById('biz-money').innerText=player.money.toLocaleString('en-IN');
+  document.getElementById('biz-error').innerText='';
+  document.getElementById('biz-msg').innerText='';
+  const port=document.getElementById('biz-portfolio');
+  if(player.businesses.length===0)port.innerText='No businesses yet.';
+  else port.innerHTML=player.businesses.map(b=>{
+    const d=BIZ_DATA[b];return d?`✅ ${d.name} — ₹${d.dailyIncome.toLocaleString('en-IN')}/day`:'Unknown';
+  }).join('<br/>');
+  bizModal.style.display='flex';
+};
+
+window.buyBusiness=function(type){
+  const d=BIZ_DATA[type];if(!d)return;
+  if(player.businesses.includes(type)){showModalError('biz-error',`You already own a ${d.name}!`);return;}
+  if(player.money>=d.cost){
+    player.money-=d.cost;player.businesses.push(type);
+    document.getElementById('biz-money').innerText=player.money.toLocaleString('en-IN');
+    const port=document.getElementById('biz-portfolio');
+    port.innerHTML=player.businesses.map(b=>{
+      const bd=BIZ_DATA[b];return bd?`✅ ${bd.name} — ₹${bd.dailyIncome.toLocaleString('en-IN')}/day`:'';
+    }).join('<br/>');
+    showModalSuccess('biz-msg',`✅ You now own a ${d.name}! Earns ₹${d.dailyIncome.toLocaleString('en-IN')}/day.`);
+    updateHUD();
+  } else {
+    showModalError('biz-error',`Need ₹${d.cost.toLocaleString('en-IN')}! You have ₹${player.money.toLocaleString('en-IN')}.`);
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   INVENTORY
+   ═══════════════════════════════════════════════════════════════ */
+window.openInventoryMenu=function(){
+  if(gameState!=='PLAYING'&&gameState!=='MENU')return;
+  gameState='MENU';
+  const c=document.getElementById('inv-content');
+  const rows=[
+    `💰 Money: ₹${player.money.toLocaleString('en-IN')}`,
+    `⭐ Level ${player.level} | XP: ${player.xp}`,
+    `📅 Day: ${player.day}`,
+    `🏛 Club Score: ${player.intellectScore}/33 ${player.hasClubMembership?'(VIP ✅)':''}`,
+    `🎓 DU Status: ${player.duStatus} (Interview: ${player.duScore}/25)`,
+    `📚 Library Pass: ${player.hasLibraryPass?'Yes ✅':'No'}`,
+    `🏛 MP Status: ${player.isMp?'Yes ✅ (+₹5000/day)':'No'}`,
+    `🔫 Pistol: ${player.hasPistol?`Yes ✅ (${player.pistolUses} uses left)`:'No'}`,
+    `🏢 Businesses: ${player.businesses.length>0?player.businesses.map(b=>BIZ_DATA[b]?.name||b).join(', '):'None'}`,
+    `🎒 Assets: ${player.assets.length>0?player.assets.join(', '):'None'}`,
+    `🏠 Parliament Debates today: ${player.parliamentVisitsToday}/6`,
+  ];
+  c.innerHTML=rows.map(r=>`<p>${r}</p>`).join('');
+  invModal.style.display='flex';
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   CHEAT CODES (Library Books)
+   ═══════════════════════════════════════════════════════════════ */
+window.activateDirectCheat=function(){
+  const inputEl = document.getElementById('direct-cheat');
+  const code = inputEl.value.trim().toLowerCase();
+  inputEl.value = ''; // clear input
+  inputEl.blur(); // defocus
+  setTimeout(()=>canvas.focus(), 10);
+  
+  if(!player.hasLibraryPass && code !== 'access' && code !== ''){
+    showDialogue('⚠ You need a Library Pass to use most cheat codes!');
+    return;
+  }
+
+  if(code==='access'){
+    player.hasClubMembership=true;
+    player.hasLibraryPass=true;
+    showDialogue('🌟 CODE "access" ACTIVATED!\nYou are now a Club VIP and possess a Library Pass!');
+    updateHUD();
+  } else if(code==='godmode'){
+    player.level=100; player.xp+=1000000;
+    showDialogue('⚡ GODMODE ACTIVATED!\nLevel 100 and +1,000,000 XP!');
+    updateHUD();
+  } else if(code==='chatur'){
+    player.intellectScore=999; player.duScore=999;
+    showDialogue('🧠 CHATUR ACTIVATED!\nIntellect and DU Scores maxed out!');
+    updateHUD();
+  } else if(code==='ambani'){
+    player.money+=10000000000;
+    showDialogue('🏢 AMBANI ACTIVATED!\n+₹1,000 Crore added to buy any business!');
+    updateHUD();
+  } else if(code==='terminator'){
+    player.hasPistol=true; player.pistolUses+=100;
+    showDialogue('🔫 TERMINATOR ACTIVATED!\n+100 Pistol Uses granted!');
+    updateHUD();
+  } else if(code==='einstein'){
+    player.intellectScore+=100;
+    showDialogue('🧪 EINSTEIN ACTIVATED!\n+100 Intellect Score!');
+    updateHUD();
+  } else if(code==='freedom'){
+    player.inJail=false; player.jailDaysLeft=0;
+    showDialogue('🕊 FREEDOM ACTIVATED!\nJail sentence cleared completely!');
+    updateHUD();
+  } else if(code==='politician'){
+    player.isMp=true; player.mpCabinAccess=true; player.intellectScore=Math.max(player.intellectScore, 25); player.hasClubMembership=true;
+    showDialogue('🏛 POLITICIAN ACTIVATED!\nMP Access and Parliament VIP unlocked!');
+    updateHUD();
+  } else if(code==='teleport'){
+    if(!player.assets.includes('Car')) player.assets.push('Car');
+    showDialogue('🚙 TELEPORT ACTIVATED!\nCar added to assets for free travel!');
+    updateHUD();
+  } else if(code==='graduate'){
+    player.duStatus='Admitted';
+    showDialogue('🎓 GRADUATE ACTIVATED!\nPermanent Admission to DU granted!');
+    updateHUD();
+  } else if(code==='rich'){
+    player.money+=100000000000; // ₹1000 Crore
+    showDialogue('💰 CODE ACTIVATED: "rich"\n→ +₹1,000 Crore added to your account!\n(The ancient book hums with golden light...)');
+    updateHUD();
+  } else if(code==='pogi'){
+    showDialogue('⚠ CODE "pogi" ACTIVATED:\nYou are indebted!\n→ ₹1 Crore LOAN added (at 10% interest/day for 7 days)\n→ 70% of all earnings taxed for 7 days\n"The book laughs maniacally..."');
+    player.money+=10000000; // ₹1 Crore loan
+    player.loanActive=true;player.loanDaysLeft=7;
+    updateHUD();
+  } else if(code==='dilli'){
+    player.xp+=10000;player.money+=50000;
+    showDialogue('🏙 CODE "dilli" ACTIVATED!\n+10,000 XP + ₹50,000 Delhi bonus!\n"Jai Hind!"');
+    checkLevelUp();updateHUD();
+  } else if(code!=='') {
+    showDialogue('❌ Unknown code. Keep reading the ancient texts...');
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   LEVEL UP
+   ═══════════════════════════════════════════════════════════════ */
+function checkLevelUp(){
+  const needed=player.level*100;
+  if(player.xp>=needed){
+    player.xp-=needed;player.level++;
+    showToast(`🎉 Level Up! You are now Level ${player.level}!`);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CLOSE MODALS
+   ═══════════════════════════════════════════════════════════════ */
+window.closeModals=function(){
+  [debateModal,resultModal,tttModal,travelModal,shopModal,
+   bizModal,invModal,cheatModal,pistolModal, document.getElementById('sports-modal')].forEach(m=>m.style.display='none');
+  dialogueBox.style.display='none';
+  gameState='PLAYING';
+  setTimeout(()=>canvas.focus(),10);
+};
+
+// Make all .btn clicks restore canvas focus
+document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',()=>setTimeout(()=>canvas.focus(),10)));
+
+/* ═══════════════════════════════════════════════════════════════
+   HUD
+   ═══════════════════════════════════════════════════════════════ */
+function updateHUD(){
+  document.getElementById('day-display').innerText=`📅 Day ${player.day}`;
+  document.getElementById('cash-display').innerText=`💰 ₹${player.money.toLocaleString('en-IN')}`;
+  document.getElementById('xp-display').innerText=`⭐ Lv${player.level} | ${player.xp} XP`;
+  document.getElementById('club-display').innerText=`🏛 Club: ${player.intellectScore}/33${player.hasClubMembership?' VIP✅':''}`;
+  document.getElementById('du-display').innerText=`🎓 DU: ${player.duStatus}`;
+  document.getElementById('lib-display').innerText=`📚 Lib: ${player.hasLibraryPass?'Yes✅':'No'}`;
+  document.getElementById('mp-display').innerText=`🏛 MP: ${player.isMp?'Yes✅':'No'}`;
+  const bizNames=player.businesses.map(b=>BIZ_DATA[b]?.name||b);
+  document.getElementById('biz-display').innerText=`🏢 ${bizNames.length?bizNames.join(', '):'No Biz'}`;
+  document.getElementById('loc-hud').innerText=`📍 ${player.lastLocation||'Delhi'}`;
+  if(player.assets.includes('Car'))document.getElementById('taxi-btn').innerText='🚙 Drive Car (FREE)';
+  
+  document.getElementById('btn-pistol').style.display = player.hasPistol ? 'block' : 'none';
+  if(player.hasPistol) document.getElementById('btn-pistol').innerText = `🔫 Fire Pistol (${player.pistolUses})`;
+  
+  document.getElementById('btn-mpcabin').style.display = player.isMp ? 'block' : 'none';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MINIMAP
+   ═══════════════════════════════════════════════════════════════ */
+const MM_COLORS={
+  GRASS:'#1a6b35',ROAD:'#4b5563',WATER:'#1d4ed8',PARK:'#15803d',
+  PARL_WALL:'#475569',PARL_FLOOR:'#94a3b8',PARL_DOOR:'#fbbf24',
+  JAIL_WALL:'#111827',JAIL_FLOOR:'#27272a',
+  POL_WALL:'#1e3a5f',POL_FLOOR:'#1e40af',
+  CLUB_WALL:'#3b0764',CLUB_FLOOR:'#7c3aed',LIB_FLOOR:'#1d4ed8',
+  DU_N_WALL:'#9a3412',DU_N_FLOOR:'#fed7aa',
+  DU_S_WALL:'#4c1d95',DU_S_FLOOR:'#e9d5ff',
+  DU_E_WALL:'#134e4a',DU_E_FLOOR:'#a7f3d0',
+  DU_W_WALL:'#713f12',DU_W_FLOOR:'#fef08a',
+  DU_ADMIN:'#ef4444',DU_CLASS:'#fef9c3',
+  DU_WALL:'#7f1d1d',DU_FLOOR:'#fca5a5',
+  MALL_WALL:'#064e3b',MALL_FLOOR:'#6ee7b7',
+  MAN_WALL:'#78350f',MAN_FLOOR:'#fffbeb',
+  WALL:'#92400e',DOOR:'#fcd34d',
+};
+
+function drawMinimap(){
+  const S=MM_SCALE;
+  const w=mmCanvas.width,h=mmCanvas.height;
+  const imgData=mmCtx.createImageData(w,h);
+  const data=imgData.data;
+
+  for(let row=0;row<MAP_H;row+=2){
+    for(let col=0;col<MAP_W;col+=2){
+      const tile=map[row][col]||'GRASS';
+      const hex=MM_COLORS[tile]||'#1a6b35';
+      const r_=parseInt(hex.slice(1,3),16);
+      const g_=parseInt(hex.slice(3,5),16);
+      const b_=parseInt(hex.slice(5,7),16);
+      const px=Math.floor(col*S),py=Math.floor(row*S);
+      if(px<w&&py<h){
+        const idx=(py*w+px)*4;
+        data[idx]=r_;data[idx+1]=g_;data[idx+2]=b_;data[idx+3]=255;
+      }
+    }
+  }
+  mmCtx.putImageData(imgData,0,0);
+
+  // Player dot (bright blue)
+  const px=Math.floor(player.x*S),py=Math.floor(player.y*S);
+  mmCtx.fillStyle='#38bdf8';
+  mmCtx.fillRect(Math.max(0,px-2),Math.max(0,py-2),4,4);
+
+  // Viewport rect
+  const camX=Math.max(0,Math.min(player.x-Math.floor(CAM_W/2),MAP_W-CAM_W));
+  const camY=Math.max(0,Math.min(player.y-Math.floor(CAM_H/2),MAP_H-CAM_H));
+  mmCtx.strokeStyle='rgba(255,255,255,0.3)';
+  mmCtx.lineWidth=1;
+  mmCtx.strokeRect(camX*S,camY*S,CAM_W*S,CAM_H*S);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DRAW MAIN CANVAS
+   ═══════════════════════════════════════════════════════════════ */
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const camX=Math.max(0,Math.min(player.x-Math.floor(CAM_W/2),MAP_W-CAM_W));
+  const camY=Math.max(0,Math.min(player.y-Math.floor(CAM_H/2),MAP_H-CAM_H));
+
+  // Tiles
+  for(let r=0;r<CAM_H;r++){
+    for(let c=0;c<CAM_W;c++){
+      const tile=map[camY+r][camX+c];
+      ctx.fillStyle=C[tile]||'#1a6b35';
+      ctx.fillRect(c*TILE_SIZE,r*TILE_SIZE,TILE_SIZE,TILE_SIZE);
+      // grid on floors/roads
+      if(WALKABLE.has(tile)){
+        ctx.strokeStyle='rgba(0,0,0,0.08)';
+        ctx.strokeRect(c*TILE_SIZE,r*TILE_SIZE,TILE_SIZE,TILE_SIZE);
+      }
+    }
+  }
+
+  // NPCs
+  npcs.forEach(n=>{
+    if(n.x<camX||n.x>=camX+CAM_W||n.y<camY||n.y>=camY+CAM_H)return;
+    const px_=(n.x-camX)*TILE_SIZE,py_=(n.y-camY)*TILE_SIZE;
+    ctx.fillStyle=n.color;
+    ctx.fillRect(px_+5,py_+5,TILE_SIZE-10,TILE_SIZE-10);
+    // Face dots
+    ctx.fillStyle='#000';
+    ctx.fillRect(px_+10,py_+11,3,3);
+    ctx.fillRect(px_+TILE_SIZE-17,py_+11,3,3);
+    // Signboard
+    if(n.isSignboard){ctx.font='18px serif';ctx.fillText('🪧',px_+6,py_+26);}
+    // Sports Club
+    if(n.isSportsClub){ctx.font='18px serif';ctx.fillText(n.sport==='chess'?'♟️':n.sport==='carrom'?'🥏':'🎲',px_+4,py_+26);}
+    // Prisoner
+    if(n.isPrisonerRunaway){
+      ctx.fillStyle='#ef4444';ctx.font='bold 11px monospace';
+      ctx.fillText('🚨',px_+6,py_+14);
+    }
+    // Name tag (minister, police, guard etc.)
+    if(n.isMinister||n.isPolice||n.isDUGuard||n.isClubGuard||n.isLibGuard||n.isSportsClub){
+      ctx.fillStyle='rgba(0,0,0,0.7)';
+      const tw=ctx.measureText(n.name.slice(0,8)).width+6;
+      ctx.fillRect(px_+TILE_SIZE/2-tw/2,py_-14,tw,13);
+      ctx.fillStyle='#facc15';ctx.font='10px monospace';ctx.textAlign='center';
+      ctx.fillText(n.name.slice(0,10),px_+TILE_SIZE/2,py_-3);
+      ctx.textAlign='left';
+    }
+  });
+
+  // Player
+  const plx=(player.x-camX)*TILE_SIZE,ply=(player.y-camY)*TILE_SIZE;
+  ctx.fillStyle=player.color;
+  ctx.fillRect(plx+4,ply+4,TILE_SIZE-8,TILE_SIZE-8);
+  // Eye
+  ctx.fillStyle='#fff';
+  let ex=plx+TILE_SIZE/2-3,ey=ply+TILE_SIZE/2-3;
+  if(player.facing==='up')ey-=9;
+  if(player.facing==='down')ey+=9;
+  if(player.facing==='left')ex-=9;
+  if(player.facing==='right')ex+=9;
+  ctx.fillRect(ex,ey,6,6);
+  // Pistol badge
+  if(player.hasPistol){
+    ctx.font='12px serif';ctx.fillText('🔫',plx+TILE_SIZE-16,ply+14);
+  }
+  // MP badge
+  if(player.isMp){
+    ctx.font='11px serif';ctx.fillText('🏛',plx+TILE_SIZE-16,ply+TILE_SIZE-4);
+  }
+
+  // Building labels
+  ctx.textAlign='center';ctx.font='bold 14px Courier New';
+  BUILDING_LABELS.forEach(l=>{
+    const lx=(l.x-camX)*TILE_SIZE,ly=(l.y-camY)*TILE_SIZE;
+    if(lx<-120||lx>canvas.width+120||ly<-40||ly>canvas.height+40)return;
+    const tw2=ctx.measureText(l.t).width+14;
+    ctx.fillStyle='rgba(0,0,0,0.8)';
+    ctx.fillRect(lx-tw2/2,ly-18,tw2,20);
+    ctx.fillStyle='#facc15';
+    ctx.fillText(l.t,lx,ly-2);
+  });
+  ctx.textAlign='left';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════════════ */
+function showToast(msg){
+  const t=document.createElement('div');t.className='toast';t.innerText=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3500);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   UTILITY
+   ═══════════════════════════════════════════════════════════════ */
+window.openSportsClub = function(npc) {
+   document.getElementById('sports-title').innerText = npc.name;
+   if(npc.sport === 'chess') {
+       document.getElementById('sports-img').style.display='inline-block';
+       document.getElementById('sports-img').src = 'chess-game-using-pygame-in-python/Chess Game Using Pygame in Python/res/board.png';
+       document.getElementById('sports-desc').innerText = 'Step up to the grandest chessboard in Delhi University North Campus!';
+       document.getElementById('sports-controls').innerHTML = `
+            <button class="btn gold" onclick="startExternalGame('chess')">♟️ Play Python Chess</button>
+            <button class="btn danger" style="width:auto;padding:10px 24px" onclick="closeModals()">✕ Leave</button>`;
+   } else if (npc.sport === 'carrom') {
+       document.getElementById('sports-img').style.display='inline-block';
+       document.getElementById('sports-img').src = 'carrom/screenshot.png';
+       document.getElementById('sports-desc').innerText = 'Strike the striker and clear the board in DU South Campus!';
+       document.getElementById('sports-controls').innerHTML = `
+            <button class="btn gold" onclick="startExternalGame('carrom')">🥏 Play Python Carrom</button>
+            <button class="btn danger" style="width:auto;padding:10px 24px" onclick="closeModals()">✕ Leave</button>`;
+   } else {
+       document.getElementById('sports-img').style.display='none';
+       document.getElementById('sports-desc').innerText = 'Welcome to the City Park Sports complex. What do you want to play today?';
+       document.getElementById('sports-controls').innerHTML = `
+            <button class="btn gold" onclick="startExternalGame('chess')">♟️ Play Python Chess</button>
+            <button class="btn gold" onclick="startExternalGame('carrom')">🥏 Play Python Carrom</button>
+            <button class="btn danger" style="width:auto;padding:10px 24px" onclick="closeModals()">✕ Leave</button>`;
+   }
+   gameState='MENU';
+   document.getElementById('sports-modal').style.display='flex';
+};
+
+window.startExternalGame=function(gameType){
+     showToast("Attempting to connect to Local Game Launcher Server...");
+     fetch('http://localhost:5505/launch/' + gameType)
+     .then(res => res.json())
+     .then(data => {
+         if(data.status === 'success') {
+             showToast(`✅ Successfully launched ${gameType}! Check your other windows.`);
+             closeModals();
+         } else {
+             showToast(`❌ Error: ${data.message}`);
+         }
+     })
+     .catch(err => {
+         showToast(`❌ Could not connect! Did you run 'python game_launcher.py'?`);
+         console.error(err);
+     });
+};
+
+window.toggleFullScreen=function() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(err => {
+      showToast("Error attempting to enable fullscreen: " + err.message);
+    });
+  } else {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  }
+};
+window.firePistol=function(){
+   if(!player.hasPistol || player.pistolUses <=0) {
+      showToast('You do not have a loaded pistol!'); return;
+   }
+   player.pistolUses--;
+   let target = null;
+   let minDist = 6;
+   npcs.forEach(n => {
+       const d = Math.abs(n.x - player.x) + Math.abs(n.y - player.y);
+       if(d < minDist && !n.isSignboard) { minDist = d; target = n; }
+   });
+   if(!target) {
+       showToast('🔫 You fired into the air!');
+       updateHUD(); return;
+   }
+   npcs = npcs.filter(n => n !== target); 
+   if(target.isPrisonerRunaway) {
+       player.money += 15000; player.xp += 300;
+       showDialogue(`🔫 BOOM! You shot an Escaped Prisoner!\nReward: +₹15,000 and +300 XP`);
+   } else {
+       player.inJail = true;
+       player.jailDaysLeft = 5;
+       player.x = 100; player.y = 20;
+       showDialogue(`🔫 BOOM! You murdered ${target.name}!\nPOLICE ARRESTED YOU!\nWelcome to Tihar Jail. Sentence: 5 Days.`);
+   }
+   updateHUD();
+};
+
+window.openMpCabin=function(){
+  if(!player.isMp){showToast('You are not an MP!');return;}
+  document.getElementById('debate-title').innerText='🏛 MP CABIN';
+  document.getElementById('wager-section').style.display='none';
+  document.getElementById('cancel-debate-btn').style.display='block';
+  
+  document.getElementById('debate-question').innerHTML='Welcome, Youngest MP!\nPass a new Bill by debating 3 Ministers (11 Questions total).\nWhat is your proposed Bill?';
+  
+  const opt=document.getElementById('debate-options');opt.innerHTML='';
+  
+  const input = document.createElement('textarea');
+  input.id = 'bill-text';
+  input.style.cssText = 'width:90%;height:80px;background:#000;color:#e5e7eb;font-family:var(--font);margin-bottom:10px;border:1px solid #3b82f6;padding:4px;';
+  input.placeholder = "Example: 'give me 50000 money' or 'tax 1000' or 'free prisoners'";
+  opt.appendChild(input);
+
+  const startBtn=_makeBtn('⚖ Propose Bill & Debate Ministers',()=>{
+      const billText = document.getElementById('bill-text').value.trim();
+      if(!billText) {showToast('Please draft a bill first.'); return;}
+      
+      currentOpp={_questions: getQuestions('all', 11), _idx:0, _correct:0, _bill: billText};
+      debateType='MP_BILL';
+      opt.innerHTML='';
+      loadQuestion(currentOpp._questions[0]);
+      document.getElementById('debate-title').innerText='⚖ MP BILL DEBATE (1/11)';
+  });
+  opt.appendChild(startBtn);
+  gameState='DEBATE'; debateModal.style.display='flex';
+}
+
+function _makeBtn(label,onClick){
+  const b=document.createElement('button');
+  b.className='btn';b.innerText=label;
+  b.addEventListener('click',()=>{onClick();setTimeout(()=>canvas.focus(),10);});
+  return b;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SAVE / LOAD   (File Based)
+   ═══════════════════════════════════════════════════════════════ */
+window.saveGame=function(){
+  const sData=JSON.stringify({player, npcs});
+  const blob=new Blob([sData], {type: 'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`delhi_diaries_save_day_${player.day}.txt`;
+  a.click();
+  
+  const ss=document.getElementById('save-status');
+  ss.innerText='✅ Downloaded!';setTimeout(()=>ss.innerText='',2500);
+  showToast('💾 Save File Downloaded!');
+}
+
+window.loadGameFromFile=function(){
+  const file = document.getElementById('save-upload').files[0];
+  if(!file){ document.getElementById('auth-err').innerText='Please select a file first.'; return;}
+  const reader = new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.player){
+         player={...DEFAULT_PLAYER,...data.player};
+         if(!Array.isArray(player.assets))player.assets=[];
+         if(!Array.isArray(player.businesses))player.businesses=[];
+      }
+      if(data.npcs) npcs=data.npcs;
+      if(data.totalPrisoners) window.totalPrisoners=data.totalPrisoners;
+      
+      currentUser='guest';
+      document.getElementById('user-info').innerText='👤 Loaded Save';
+      
+      document.getElementById('auth-screen').style.display='none';
+      document.getElementById('game-screen').style.display='flex';
+      
+      gameState='PLAYING';
+      buildMap(); // just in case
+      updateHUD();
+      showToast('✅ Saved state fully restored!');
+      canvas.focus();
+      requestAnimationFrame(gameLoop);
+    }catch(err){
+      document.getElementById('auth-err').innerText='Invalid save file!';
+    }
+  };
+  reader.readAsText(file);
+};
+
+function loadGame(){
+  // legacy logic stub
+}
+
+document.getElementById('btn-save').addEventListener('click',()=>{saveGame();setTimeout(()=>canvas.focus(),10);});
+
+/* ═══════════════════════════════════════════════════════════════
+   AUTH SYSTEM  (localStorage)
+   ═══════════════════════════════════════════════════════════════ */
+window.switchTab=function(tab){
+  document.getElementById('login-form').style.display=tab==='login'?'block':'none';
+  document.getElementById('reg-form').style.display=tab==='reg'?'block':'none';
+  document.getElementById('tab-login').classList.toggle('active',tab==='login');
+  document.getElementById('tab-reg').classList.toggle('active',tab==='reg');
+  document.getElementById('auth-err').innerText='';
+};
+
+function getUsers(){
+  try{return JSON.parse(localStorage.getItem('dd_users')||'[]');}catch{return[];}
+}
+function saveUsers(u){localStorage.setItem('dd_users',JSON.stringify(u));}
+
+function authErr(msg){document.getElementById('auth-err').innerText=msg;}
+
+document.getElementById('login-btn').addEventListener('click',()=>{
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  if(!u||!p){authErr('Please fill all fields.');return;}
+  const users=getUsers();
+  const found=users.find(x=>x.username===u&&x.password===p);
+  if(!found){authErr('Invalid username or password.');return;}
+  currentUser=u;
+  document.getElementById('user-info').innerText=`👤 ${u}`;
+  startGame();
+});
+
+document.getElementById('reg-btn').addEventListener('click',()=>{
+  const u=document.getElementById('reg-user').value.trim();
+  const p=document.getElementById('reg-pass').value;
+  const p2=document.getElementById('reg-pass2').value;
+  if(!u||!p||!p2){authErr('Fill all fields.');return;}
+  if(!/^[a-zA-Z0-9_]{3,20}$/.test(u)){authErr('Username: 3-20 chars, letters/numbers/_');return;}
+  if(p.length<6){authErr('Password: min 6 characters.');return;}
+  if(p!==p2){authErr('Passwords do not match.');return;}
+  const users=getUsers();
+  if(users.find(x=>x.username===u)){authErr('Username taken!');return;}
+  users.push({username:u,password:p});
+  saveUsers(users);
+  currentUser=u;
+  document.getElementById('user-info').innerText=`👤 ${u}`;
+  startGame();
+});
+
+document.getElementById('guest-btn').addEventListener('click',()=>{
+  currentUser='guest';
+  document.getElementById('user-info').innerText='👤 Guest';
+  startGame();
+});
+
+document.getElementById('btn-logout').addEventListener('click',()=>{
+  saveGame();
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('auth-err').innerText='';
+  player={...DEFAULT_PLAYER};currentUser='guest';
+});
+
+// Enter key on form fields
+['login-user','login-pass'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('login-btn').click();});
+});
+['reg-user','reg-pass','reg-pass2'].forEach(id=>{
+  document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('reg-btn').click();});
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   GAME INIT
+   ═══════════════════════════════════════════════════════════════ */
+function startGame(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('game-screen').style.display='flex';
+  buildMap();buildNPCs();
+  loadGame();
+  updateHUD();
+  canvas.focus();
+  requestAnimationFrame(gameLoop);
+  showToast('🎮 Welcome to Delhi Diaries: Ultimate Edition!');
+}
+
+// Auto-register Enter key for cheat input
+document.getElementById('cheat-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter')window.activateCheatCode();
+});
+
+</script>
+</body>
+</html>
