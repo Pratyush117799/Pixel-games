@@ -152,6 +152,17 @@ input[type="range"]{width:300px;margin:10px 0;accent-color:#38bdf8;}
   border:2px solid #4ade80;font-family:var(--font);font-size:18px;
   padding:10px 20px;z-index:500;animation:toastAnim 3.2s forwards;}
 @keyframes toastAnim{0%{opacity:0;transform:translateY(10px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0}}
+/* ── INTRO + BOOK MODALS ── */
+#intro-modal{z-index:50 !important;background:radial-gradient(ellipse at 50% 40%,#0d1f3d 0%,#040810 100%);}
+.intro-speaker{font-family:var(--fpx);font-size:14px;color:#ec4899;margin-bottom:18px;letter-spacing:2px;
+  text-shadow:0 0 20px rgba(236,72,153,.6),2px 2px 0 #000;}
+.intro-body{font-size:19px;line-height:2.0;color:#e5e7eb;max-width:580px;margin:0 auto 22px;
+  white-space:pre-line;text-align:left;background:rgba(255,255,255,0.03);
+  padding:16px;border:1px solid #1e2d45;border-radius:2px;}
+.book-qa{background:#070d1a;border:1px solid #1e3a5f;border-radius:2px;
+  padding:12px 16px;margin:4px 0;text-align:left;max-width:620px;width:100%;}
+.book-qa .bq{color:#facc15;font-size:15px;font-weight:bold;margin-bottom:6px;line-height:1.5;}
+.book-qa .ba{color:#4ade80;font-size:14px;padding-left:10px;border-left:2px solid #4ade80;}
 </style>
 </head>
 <body>
@@ -370,6 +381,36 @@ input[type="range"]{width:300px;margin:10px 0;accent-color:#38bdf8;}
           <p id="pistol-desc" style="font-size:19px;color:#fca5a5;margin:10px 0;max-width:600px;line-height:1.7"></p>
           <div id="pistol-options" class="modal-scroll"></div>
           <button class="btn danger" style="width:auto;margin-top:10px" onclick="closeModals()">✕ Back Away</button>
+        </div>
+
+        <!-- INTRO CUTSCENE MODAL -->
+        <div id="intro-modal" class="modal" style="z-index:50">
+          <div style="text-align:center;max-width:640px;padding:14px">
+            <p class="intro-speaker">👩‍👦 MOM</p>
+            <p class="intro-body" id="intro-text">Loading...</p>
+            <button class="btn success" id="intro-next-btn" style="width:auto;margin-top:10px;padding:14px 36px;font-size:19px">Continue →</button>
+          </div>
+        </div>
+
+        <!-- LIBRARY BOOK READER MODAL -->
+        <div id="book-modal" class="modal">
+          <div style="width:100%;max-width:680px;display:flex;flex-direction:column;align-items:center">
+            <h2 id="book-modal-title" style="color:#facc15;margin-bottom:4px;font-size:20px">📖 Book</h2>
+            <p id="book-modal-sub" style="color:var(--muted);font-size:14px;margin-bottom:12px"></p>
+            <div id="book-chapter-list" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:8px"></div>
+            <div id="book-chapter-content" style="display:none;width:100%;flex-direction:column;align-items:center">
+              <h3 id="book-chap-title" style="color:#38bdf8;margin-bottom:6px;font-size:16px"></h3>
+              <p style="color:var(--muted);font-size:13px;margin-bottom:8px">📚 Study Material — Questions &amp; Answers from this chapter</p>
+              <div id="book-qas" style="width:100%;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:0 4px"></div>
+              <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center">
+                <button class="btn" style="width:auto;padding:8px 16px" onclick="window.backToBookList()">← Back to Chapters</button>
+                <button class="btn danger" style="width:auto;padding:8px 16px" onclick="closeModals()">✕ Close Book</button>
+              </div>
+            </div>
+            <div id="book-btns-row" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px">
+              <button class="btn danger" style="width:auto;padding:8px 18px" onclick="closeModals()">✕ Close Book</button>
+            </div>
+          </div>
         </div>
 
       </div><!-- end game-container -->
@@ -603,6 +644,172 @@ ancient_india:[
 ]
 };
 
+/* ═══════════════════════════════════════════════════════════════
+   NEW QUESTION BANKS
+   ═══════════════════════════════════════════════════════════════ */
+QUESTIONS.moral_values=[
+{q:"You are a network admin and discover an email confirming your best friend's husband is having an affair. You:",o:["Tell your friend immediately — she deserves the truth","Stay silent to avoid hurting her","Share it with mutual friends for advice"],a:0},
+{q:"Your company is secretly dumping toxic waste in a local river. Reporting it may close the company and cost jobs. You:",o:["Report it to authorities — public health comes first","Stay silent to protect your colleagues' livelihoods","Tip the media anonymously without telling authorities"],a:0},
+{q:"A coworker takes full credit for a project completed by a shy intern. You:",o:["Speak up to the manager about the intern's real contribution","Stay silent to maintain office peace","Tell the intern to fight their own battles"],a:0},
+{q:"A close friend robbed a bank and gave all money to a struggling orphanage. Police ask you. You:",o:["Tell the police — the law must be upheld","Stay silent — the children need the support","Help your friend flee and tell no one"],a:0},
+{q:"Two hours before your best friend's wedding, the groom confesses he cheated once a year ago. You:",o:["Tell the bride — she deserves the truth before committing","Stay silent — it was long ago and he regrets it","Confront the groom and demand HE tells her"],a:2},
+{q:"A cashier gives you ₹1,350 extra change by mistake. You:",o:["Return it immediately — it is not yours","Keep it, the store makes enough profit","Return only a little as a compromise"],a:0},
+{q:"You witness a car hit a pedestrian and speed away. You:",o:["Call 108 immediately and note the plate number","Wait for someone else to help","Drive away — you don't want to get involved"],a:0},
+{q:"Your exam neighbour is copying from a hidden cheat sheet. The invigilator hasn't noticed. You:",o:["Quietly alert the invigilator","Focus on your own paper and ignore it","Ask your neighbour to share the sheet too"],a:0},
+{q:"You find a wallet containing ₹5,000 and an ID card. You:",o:["Return it to the owner using the ID contact","Keep the money but drop the wallet","Keep everything — finders keepers"],a:0},
+{q:"Your manager pressures you to falsify a report to save the project. You:",o:["Refuse — honesty is non-negotiable","Falsify it slightly — your job depends on it","Ask a colleague to falsify it to avoid blame"],a:0},
+{q:"You discover a neighbour's child regularly comes to school hungry. You:",o:["Bring extra food and inform the school counsellor","Ignore it — it is their family's problem","Only give food privately without reporting it"],a:0},
+{q:"Your friend spreads false rumours about a classmate to seem popular. You:",o:["Confront your friend and defend the classmate truthfully","Stay neutral — friendships matter more","Join in to avoid social conflict"],a:0},
+{q:"You accidentally dent a parked car with no one watching. You:",o:["Leave your contact number on the windshield","Drive away quickly before anyone sees","Take a photo but do nothing"],a:0},
+{q:"An elderly person offers you ₹200 to help them jump a long queue. You:",o:["Help them politely without taking money","Refuse firmly — rules apply to everyone","Take the money and help them — fair deal"],a:0},
+{q:"A close friend admits to secretly using drugs. You:",o:["Encourage them to seek professional help and offer support","Stay silent to protect their privacy","Immediately tell their parents without informing your friend"],a:0},
+{q:"Your bank account receives ₹10,000 extra due to a bank error. You:",o:["Inform the bank immediately to return it","Keep it — the bank should be more careful","Spend it before they discover the mistake"],a:0},
+{q:"You see a child being bullied in your school. You:",o:["Intervene safely and report to a teacher","Ignore it — not your problem","Record it for social media without acting"],a:0},
+{q:"Your elderly parent needs constant care but you have a demanding career. The most ethical path is:",o:["Balance both duties and seek professional care support","Prioritise career — money helps them more later","Put them in a care home and only visit occasionally"],a:0},
+{q:"You win a competition using slightly overstated credentials. You:",o:["Disclose the misrepresentation and accept consequences","Enjoy the win — no one will check","Share prize money with others to compensate"],a:0},
+{q:"A homeless child begs for food outside a restaurant. You:",o:["Buy them a meal and show kindness","Give them money — let them choose","Walk past — city officials should handle it"],a:0},
+{q:"You are a judge and the defendant is your childhood friend. You:",o:["Recuse yourself to avoid conflict of interest","Judge impartially despite the relationship","Give a lighter sentence without disclosing the connection"],a:0},
+{q:"A patient needs a rare blood type urgently and no donor is found yet. You:",o:["Coordinate hospitals and launch a public appeal immediately","Try only your immediate contacts","Wait for the hospital to manage it"],a:0},
+{q:"A political leader promises you money to vote for him. You:",o:["Refuse — your vote should reflect your conscience","Accept — it is a harmless personal benefit","Report it to the Election Commission"],a:2},
+{q:"You discover your respected mentor plagiarised a key paper years ago. You:",o:["Discuss it privately with your mentor first before any action","Report immediately to authorities without warning them","Stay silent out of gratitude and respect"],a:0},
+{q:"Someone drops their phone on a crowded metro. No one around acts. You:",o:["Pick it up and try to find the owner or hand it to security","Leave it — someone else noticed too","Keep it if the owner doesn't come back in 2 minutes"],a:0},
+{q:"Your best teammate contributed very little in a group project. Do you:",o:["Distribute credit fairly based on actual contributions","Give equal credit to everyone to keep peace","Take all credit since you did most of the work"],a:0},
+{q:"You find your friend has been secretly stealing small amounts from their workplace. You:",o:["Urge them to confess and make amends with you supporting them","Report them to the employer directly without telling them","Stay silent — they are your friend and may stop on their own"],a:0},
+{q:"An injured bird is lying on a busy road with cars approaching. You:",o:["Stop carefully and move it to a safe place on the roadside","Ignore it — nature takes its course","Call someone else to handle it while you watch"],a:0},
+{q:"Someone is being harassed by dozens of users online. You:",o:["Report the harassment and offer kind supportive words to the victim","Stay out — social media is not your concern","Watch — it is probably just internet drama"],a:0},
+{q:"You overhear a plan to cheat during an upcoming government exam. You:",o:["Report it to exam authorities to protect fairness","Stay silent — it does not affect you directly","Warn only your friends about the cheating plan"],a:0},
+];
+
+QUESTIONS.math_science_10=[
+{q:"The value of sin 90° is:",o:["0","1","Undefined"],a:1},
+{q:"What is the HCF of 12 and 18?",o:["3","6","9"],a:1},
+{q:"Which of these is a prime number?",o:["21","27","29"],a:2},
+{q:"The sum of interior angles of a triangle is:",o:["90°","180°","360°"],a:1},
+{q:"Formula for the area of a circle with radius r is:",o:["πr","πr²","2πr"],a:1},
+{q:"If speed = 60 km/h and time = 2 hours, distance =",o:["30 km","90 km","120 km"],a:2},
+{q:"(a+b)² is equal to:",o:["a²+b²","a²+2ab+b²","a²−b²"],a:1},
+{q:"The LCM of 4 and 6 is:",o:["12","24","6"],a:0},
+{q:"The pH of an acid is always:",o:["Greater than 7","Less than 7","Equal to 7"],a:1},
+{q:"Photosynthesis releases which gas into the air?",o:["Carbon Dioxide","Nitrogen","Oxygen"],a:2},
+{q:"Newton's First Law of Motion is also called the Law of:",o:["Gravitation","Inertia","Acceleration"],a:1},
+{q:"Sound travels fastest through:",o:["Air","Water","Solid"],a:2},
+{q:"The SI unit of force is:",o:["Joule","Watt","Newton"],a:2},
+{q:"Which planet is closest to the Sun?",o:["Venus","Mercury","Mars"],a:1},
+{q:"The chemical formula of common salt (table salt) is:",o:["NaOH","NaCl","HCl"],a:1},
+{q:"An electric bulb converts electrical energy mostly into:",o:["Chemical energy","Light and heat energy","Sound energy"],a:1},
+{q:"Which gas is primarily responsible for global warming?",o:["Oxygen","Nitrogen","Carbon Dioxide"],a:2},
+{q:"The powerhouse of the cell is:",o:["Nucleus","Mitochondria","Ribosome"],a:1},
+{q:"What is the square root of 144?",o:["11","12","14"],a:1},
+{q:"According to Ohm's Law, Voltage V equals:",o:["I/R","I×R","I+R"],a:1},
+{q:"Water boils at ___ °C at standard atmospheric pressure:",o:["90","100","110"],a:1},
+{q:"Refraction of light occurs because light changes its:",o:["Frequency","Colour","Speed"],a:2},
+{q:"Humans normally have how many pairs of chromosomes?",o:["22","23","24"],a:1},
+{q:"Which mirror is used as a rear-view mirror in vehicles?",o:["Concave","Convex","Plane"],a:1},
+{q:"The process of iron forming rust involves:",o:["Oxidation of iron","Reduction of iron","Sublimation of iron"],a:0},
+{q:"The unit of electrical resistance is:",o:["Ampere","Volt","Ohm"],a:2},
+{q:"Which vitamin is called the 'sunshine vitamin'?",o:["Vitamin A","Vitamin C","Vitamin D"],a:2},
+{q:"An image formed by a plane mirror is:",o:["Real and inverted","Virtual and laterally inverted","Virtual and erect"],a:1},
+{q:"The atomic number of Hydrogen is:",o:["1","2","8"],a:0},
+{q:"How many bones does an adult human body have?",o:["196","206","216"],a:1},
+];
+
+QUESTIONS.constitution=[
+{q:"Article 14 guarantees 'Equality before law'. This means the State cannot deny any person equal legal protection. Which doctrine allows the State to differentiate between groups based on a reasonable classification with rational nexus to the law's objective?",o:["Doctrine of colourable legislation","Doctrine of reasonable classification","Doctrine of pith and substance"],a:1},
+{q:"The Preamble was called the 'key to open the minds of the makers' by Justice Hidayatullah. The 42nd Amendment (1976) added two words to it. Which two words were added?",o:["Democratic and Republic","Socialist and Secular","Federal and Unitary"],a:1},
+{q:"Article 13 states that any law inconsistent with Fundamental Rights is void to the extent of inconsistency. This power of courts to invalidate unconstitutional laws is called:",o:["Writ jurisdiction","Judicial Review","Advisory jurisdiction"],a:1},
+{q:"Article 15 prohibits discrimination on five specific grounds. Which clause of Article 15 permits the State to make special provisions for women and children, creating an EXCEPTION to the equality rule?",o:["Article 15(1)","Article 15(2)","Article 15(3)"],a:2},
+{q:"Article 16 guarantees equality in public employment. The Supreme Court in Indra Sawhney case (1992) set a ceiling on total reservations for backward classes in government jobs. This ceiling is:",o:["40%","50%","60%"],a:1},
+{q:"Article 17 abolishes 'untouchability' in any form. The Protection of Civil Rights Act was enacted by Parliament to give effect to this Article. Untouchability here refers to discrimination based on:",o:["Economic status","Caste-based social discrimination","Gender"],a:1},
+{q:"Article 19(1)(a) guarantees freedom of speech and expression. The State may restrict it under Article 19(2) on grounds including sovereignty, security, friendly relations with foreign states, public order, decency, or contempt of court. Which restriction is NOT valid under Article 19(2)?",o:["Sovereignty and integrity of India","Personal loss to a private business","Public order"],a:1},
+{q:"The Supreme Court in Maneka Gandhi v. Union of India (1978) expanded Article 21 ('Right to Life') to include the right to live with human dignity and a 'just, fair and reasonable' procedure. Article 21 protects which persons?",o:["Only Indian citizens","All persons including foreigners","Only government employees"],a:1},
+{q:"Article 21A (Right to Education) was added by the 86th Amendment (2002). It guarantees free and compulsory education as a Fundamental Right. Which age group does this cover?",o:["0 to 6 years","6 to 14 years","14 to 18 years"],a:1},
+{q:"Article 22 provides safeguards to arrested persons: right to be informed of grounds of arrest, right to consult a lawyer, and production before a Magistrate within 24 hours. These protections do NOT apply to:",o:["Foreign tourists","Enemy aliens and persons under preventive detention","Persons accused of traffic violations"],a:1},
+{q:"Article 23 prohibits trafficking of human beings and begar (forced labour). Article 24 prohibits employment of children below which age in factories or hazardous work?",o:["12 years","14 years","16 years"],a:1},
+{q:"Article 25 gives every person the right to freely profess, practise and propagate religion. However, the State can regulate which aspect of religion?",o:["Essential religious rituals","Secular economic activities associated with religious practice","Prayers inside a place of worship"],a:1},
+{q:"Article 29 protects the interests of minorities by allowing them to conserve their culture, language or script. Article 30 gives minorities the right to establish educational institutions. Both Articles together are called:",o:["Fundamental Duties of Minorities","Cultural and Educational Rights","Rights against Exploitation"],a:1},
+{q:"Article 32, called the 'Heart and Soul' of the Constitution by Dr. Ambedkar, allows citizens to move the Supreme Court directly for enforcement of Fundamental Rights. It empowers the Court to issue writs. The writ 'Habeas Corpus' literally means:",o:["Let the order be read","You shall have the body","By what authority"],a:1},
+{q:"The Directive Principles of State Policy (Articles 36–51) are non-justiciable — courts cannot enforce them directly. They were adopted from the Constitution of which country?",o:["USA","Ireland","Canada"],a:1},
+{q:"Article 44 (DPSP) directs the State to secure a Uniform Civil Code for all citizens. This means one common law covering marriage, divorce, and inheritance replacing personal religious laws. Currently, which Indian state has a law closest to a UCC?",o:["Kerala","Goa (existing since Portuguese era)","Uttarakhand (enacted UCC in 2024)"],a:2},
+{q:"Fundamental Duties (Article 51A) were added by the 42nd Amendment (1976) on the recommendation of the Swaran Singh Committee. Originally 10, the 11th duty was added by the 86th Amendment to:",o:["Pay taxes honestly","Provide education opportunities to children by parents/guardians","Protect wildlife"],a:1},
+{q:"Article 74 says there shall be a Council of Ministers headed by the Prime Minister to 'aid and advise' the President. The 44th Amendment (1978) made this advice binding. This establishes India as a:",o:["Presidential democracy where the President acts independently","Parliamentary democracy where the Cabinet is responsible to Lok Sabha","Semi-presidential system like France"],a:1},
+{q:"Article 79 constitutes Parliament as a bicameral legislature. It consists of the President and two Houses. Which body presides over a joint sitting of both Houses convened under Article 108?",o:["The President of India","The Vice-President","The Speaker of Lok Sabha"],a:2},
+{q:"Article 110 defines a Money Bill, which can only be introduced in the Lok Sabha. The Rajya Sabha has limited powers over Money Bills — it can suggest amendments but cannot reject it. Who certifies whether a Bill is a Money Bill?",o:["The President of India","The Speaker of Lok Sabha","The Finance Minister"],a:1},
+{q:"Article 123 empowers the President to promulgate Ordinances when Parliament is not in session, with the same force as law. An Ordinance must be laid before Parliament when it reconvenes and lapses if not approved within how long?",o:["4 weeks","6 weeks","8 weeks"],a:1},
+{q:"Article 124 establishes the Supreme Court. Judges are appointed by the President on the advice of a collegium system (following the Judges Transfer Cases). The retirement age for Supreme Court judges is:",o:["60","62","65"],a:2},
+{q:"Article 143 allows the President to seek an advisory opinion from the Supreme Court on a question of law or public importance. Is this opinion binding on the President?",o:["Yes, the President must follow it","No, it is purely advisory","Yes, but only in constitutional matters"],a:1},
+{q:"Article 155 says Governors are appointed by the President. Article 156 says a Governor holds office 'during the pleasure of the President'. Therefore, the term of a Governor is effectively:",o:["Fixed 5-year term like the President","At the pleasure of the President","Fixed 4-year term set by Parliament"],a:1},
+{q:"Article 200 allows a Governor to assent to, withhold assent to, or reserve a State Bill for the President. Under the proviso of Article 200, a Governor MUST reserve which type of Bill for the President's consideration?",o:["Any Bill that affects the powers of the High Court","Any Money Bill","Any constitutional amendment Bill"],a:0},
+{q:"Under Article 226, High Courts can issue writs for enforcement of Fundamental Rights AND for any other purpose. Under Article 32, Supreme Court writs are only for Fundamental Rights enforcement. Which Court therefore has wider writ jurisdiction?",o:["Supreme Court under Article 32","High Courts under Article 226","Both have identical jurisdiction"],a:1},
+{q:"The 73rd Amendment (1992) added Article 243 giving constitutional status to Panchayati Raj institutions with three tiers. The functions to be devolved to Panchayats are listed in which Schedule?",o:["10th Schedule","11th Schedule","12th Schedule"],a:1},
+{q:"Article 280 constitutes the Finance Commission every five years to recommend distribution of Union tax revenues between the Centre and States. The Finance Commission is appointed by:",o:["Parliament by resolution","The Prime Minister","The President"],a:2},
+{q:"Article 312 allows the Rajya Sabha to create new All India Services by a special resolution supported by two-thirds of members present. When posted to States, who controls All India Service officers?",o:["State Government completely","Both Centre and State governments have shared control","Only the Union Government"],a:1},
+{q:"Article 324 vests the superintendence, direction and control of elections in the Election Commission. Can the Chief Election Commissioner be easily removed by the President?",o:["Yes, at any time by the President","No, removal requires the same process as removing a Supreme Court judge","Yes, by a simple majority in Parliament"],a:1},
+{q:"The Basic Structure Doctrine established in Kesavananda Bharati v. State of Kerala (1973) held that Parliament cannot destroy the Constitution's basic structure even through amendments. Which is a recognised basic structure element?",o:["The specific text of Article 370","Judicial Review and independence of the judiciary","The exact number of Lok Sabha seats"],a:1},
+{q:"Article 352 enables a National Emergency when India's security is threatened by war, external aggression or 'armed rebellion' (changed from 'internal disturbance' by the 44th Amendment, 1978). National Emergency must be approved by Parliament within:",o:["1 month by special majority","1 month by simple majority","6 months by simple majority"],a:0},
+{q:"Article 356 ('President's Rule') empowers the President to take over a State government when constitutional machinery fails. In S.R. Bommai v. Union of India (1994), the Supreme Court held that imposing President's Rule is subject to:",o:["Absolute presidential discretion only","Judicial Review","Only Rajya Sabha approval"],a:1},
+{q:"Article 360 provides for proclamation of a Financial Emergency when the financial stability of India or any part of it is threatened. How many times has Financial Emergency been declared in India since 1950?",o:["Once","Twice","Never"],a:2},
+{q:"The 44th Amendment (1978) removed 'Right to Property' from the list of Fundamental Rights (Article 31). Property is now only a legal right under Article 300A. Before this change, the right to property was found in which Articles?",o:["Articles 12 and 13","Articles 19(1)(f) and 31","Articles 25 and 26"],a:1},
+{q:"The 12th Schedule, added by the 74th Amendment (1992), lists functions that may be given to Urban Local Bodies (Municipalities). How many subjects are listed in this Schedule?",o:["14","18","21"],a:1},
+{q:"Article 368 provides the procedure for amending the Constitution. Which type of amendment requires ratification by at least half the State Legislatures in addition to a special majority in Parliament?",o:["Any amendment to Fundamental Rights","Amendments affecting the federal structure such as election of President and representation of States","All amendments to the Directive Principles"],a:1},
+{q:"Article 19(1)(g) guarantees the right to practise any profession or carry on any occupation, trade or business. The State can restrict this right under Article 19(6) in the interest of:",o:["General public welfare and professional qualifications","Personal grievances of competitors","Individual minority group preferences"],a:0},
+{q:"Article 39A (DPSP) directs the State to provide free legal aid to ensure justice is not denied due to economic or other disabilities. Which law was enacted to give effect to this directive?",o:["Legal Services Authorities Act, 1987","Advocates Act, 1961","Legal Aid Services Act, 1995"],a:0},
+{q:"Which schedule of the Constitution contains the Oath of Office for the President, Vice-President, Members of Parliament, and Judges of Supreme Court?",o:["Second Schedule","Third Schedule","Fourth Schedule"],a:1},
+{q:"The 10th Schedule (Anti-Defection Law, added by 52nd Amendment, 1985) disqualifies a legislator who votes against the party whip. Who is the final authority to decide defection disputes in Parliament?",o:["The President of India","The Supreme Court of India","The Speaker or Chairman of the relevant House"],a:2},
+{q:"Article 262 deals with disputes relating to waters of inter-State rivers. Parliament can bar even the Supreme Court's jurisdiction. Which tribunal has been set up under this Article for river disputes?",o:["Central Water Commission","Inter-State River Water Disputes Tribunal","National Water Authority"],a:1},
+{q:"Under the Seventh Schedule, if there is a conflict between a Central law and a State law on a subject in the Concurrent List (List III), which law prevails under Article 254?",o:["State law always prevails","Central law prevails; State law is void to the extent of repugnancy","The High Court's applicable jurisdiction decides"],a:1},
+{q:"Article 51 (DPSP) directs India to promote international peace, maintain just relations among nations, and respect international law. This aligns with which foreign policy principle?",o:["Non-Aligned Movement and Panchsheel (Five Principles of Peaceful Coexistence)","Military alliances like NATO","Complete isolationism"],a:0},
+{q:"The 86th Amendment (2002) simultaneously inserted Article 21A (education right), amended Article 45 (early childhood care), and added which Fundamental Duty to Article 51A?",o:["Duty to pay taxes","Duty to provide educational opportunities to children by parents and guardians","Duty to preserve scientific temper"],a:1},
+{q:"Article 108 enables a joint sitting of both Houses to break a deadlock on a Bill. The President summons the joint sitting and it is presided over by the Speaker. A Money Bill CANNOT be referred to a joint sitting — True or False?",o:["False — Money Bills can go to joint sitting","True — Money Bills and Constitutional Amendment Bills cannot go to joint sitting","True — only for Money Bills, constitutional amendments can go to joint sitting"],a:1},
+{q:"Right to Privacy was declared a Fundamental Right under Article 21 by a nine-judge Supreme Court bench in 2017 in which landmark case?",o:["Puttaswamy v. Union of India","NALSA v. Union of India","Shreya Singhal v. Union of India"],a:0},
+{q:"The Preamble describes India as a 'Sovereign Socialist Secular Democratic Republic'. The word 'Democratic' means that the government derives its authority from the will of the people expressed through:",o:["The Rajya Sabha representing States","Periodic free and fair elections","Appointment by the President"],a:1},
+{q:"Article 243ZG exempts certain matters from elections under the 74th Amendment. Wards Committees under Article 243S are constituted in municipalities with a population of:",o:["1 lakh or more","3 lakh or more","5 lakh or more"],a:1},
+{q:"The Constitution of India is described as 'quasi-federal' because:",o:["It has only a single-tier government","It has a federal structure with a strong Centre capable of overriding States in many situations","It follows the exact American federal model"],a:1},
+];
+
+/* ═══════════════════════════════════════════════════════════════
+   LIBRARY BOOK DEFINITIONS
+   ═══════════════════════════════════════════════════════════════ */
+const HOME_LIB_BOOKS=[
+  {title:"The Student's Guide to Delhi",      chapters:[{title:'Delhi Through the Ages',cat:'delhi_gk'},{title:'Modern Delhi & Governance',cat:'history'}]},
+  {title:"Laws of Nature",                    chapters:[{title:'Physics Fundamentals',cat:'science'},{title:'Science in Daily Life',cat:'math_science_10'}]},
+  {title:"India Through the Ages",            chapters:[{title:'Ancient India',cat:'ancient_india'},{title:'Independence & Modern History',cat:'history'}]},
+  {title:"Philosophers of Our Time",          chapters:[{title:'Western Philosophy',cat:'philosophy'},{title:'Indian Schools of Thought',cat:'philosophy'}]},
+  {title:"Constitutional Democracy",          chapters:[{title:'Our Constitution',cat:'politics'},{title:'Rights & Duties',cat:'constitution'}]},
+  {title:"The Wisdom of Choice",              chapters:[{title:'Ethics in Everyday Life',cat:'moral_values'},{title:'Civic Responsibility',cat:'moral_values'}]},
+  {title:"Delhi Diaries: City of Power",      chapters:[{title:'Political Delhi',cat:'politics'},{title:'Cultural Heritage of Delhi',cat:'delhi_gk'}]},
+  {title:"Science All Around Us",             chapters:[{title:'Mathematics Made Easy',cat:'math_science_10'},{title:'Everyday Science',cat:'science'}]},
+  {title:"Great Thinkers of India",           chapters:[{title:'Ancient Scholars',cat:'ancient_india'},{title:'Modern Reformers',cat:'history'}]},
+  {title:"The Complete Student Handbook",     chapters:[{title:'Study Ethics & Values',cat:'moral_values'},{title:'Knowledge is Power',cat:'science'}]},
+];
+
+const PARL_LIB_BOOKS=[
+  {title:"The Preamble Explained",              chapters:[{title:'Ideals of the Republic',cat:'constitution'},{title:'Socialism and Secularism',cat:'constitution'}]},
+  {title:"Fundamental Rights (Art. 12–35)",    chapters:[{title:'Articles 12 to 20',cat:'constitution'},{title:'Articles 21 to 35',cat:'constitution'}]},
+  {title:"Right to Equality",                  chapters:[{title:'Articles 14 & 15',cat:'constitution'},{title:'Articles 16 to 18',cat:'constitution'}]},
+  {title:"Right to Freedom",                   chapters:[{title:'Article 19: Six Freedoms',cat:'constitution'},{title:'Articles 20 to 22',cat:'constitution'}]},
+  {title:"Right Against Exploitation",         chapters:[{title:'Articles 23 & 24',cat:'constitution'},{title:'Child Labour & Bonded Labour',cat:'moral_values'}]},
+  {title:"Religious Freedom in India",         chapters:[{title:'Articles 25 to 28',cat:'constitution'},{title:'Minority Rights Overview',cat:'constitution'}]},
+  {title:"Cultural & Educational Rights",      chapters:[{title:'Articles 29 & 30',cat:'constitution'},{title:'Language Rights',cat:'constitution'}]},
+  {title:"Right to Constitutional Remedies",   chapters:[{title:'Article 32 & Writs',cat:'constitution'},{title:'Supreme Court as Guardian',cat:'constitution'}]},
+  {title:"Directive Principles of State Policy",chapters:[{title:'DPSP Overview (Art.36–51)',cat:'constitution'},{title:'Implementing DPSPs',cat:'politics'}]},
+  {title:"Fundamental Duties",                 chapters:[{title:'Article 51A — All 11 Duties',cat:'constitution'},{title:'Civic Responsibilities',cat:'moral_values'}]},
+  {title:"Parliament of India",                chapters:[{title:'Lok Sabha & Rajya Sabha',cat:'constitution'},{title:'Parliamentary Procedure',cat:'politics'}]},
+  {title:"The President of India",             chapters:[{title:'Powers & Election of President',cat:'constitution'},{title:'President & Legislature',cat:'politics'}]},
+  {title:"The Prime Minister & Cabinet",       chapters:[{title:'Council of Ministers',cat:'constitution'},{title:'Cabinet Collective Responsibility',cat:'constitution'}]},
+  {title:"Emergency Provisions",              chapters:[{title:'Art. 352: National Emergency',cat:'constitution'},{title:'Articles 356 & 360',cat:'constitution'}]},
+  {title:"The Judiciary",                      chapters:[{title:'Supreme Court (Art. 124–147)',cat:'constitution'},{title:'High Courts & Subordinate Courts',cat:'constitution'}]},
+  {title:"Centre-State Relations",             chapters:[{title:'Legislative Relations',cat:'constitution'},{title:'Financial Relations',cat:'constitution'}]},
+  {title:"The Seven Schedules",                chapters:[{title:'Schedules 1 to 4',cat:'constitution'},{title:'Schedules 5 to 7 (Three Lists)',cat:'constitution'}]},
+  {title:"Constitutional Amendments",          chapters:[{title:'How to Amend (Art. 368)',cat:'constitution'},{title:'Key Amendments in History',cat:'politics'}]},
+  {title:"Elections & Representation",         chapters:[{title:'Election Commission (Art. 324)',cat:'constitution'},{title:'Reservation & Representation',cat:'constitution'}]},
+  {title:"Panchayati Raj (Art. 243)",          chapters:[{title:'73rd Amendment',cat:'constitution'},{title:'Urban Local Bodies (74th Amend.)',cat:'constitution'}]},
+  {title:"Finance & Taxation",                 chapters:[{title:'Consolidated Fund & Taxes',cat:'constitution'},{title:'Finance Commission',cat:'politics'}]},
+  {title:"Public Services & CAG",              chapters:[{title:'All India Services',cat:'constitution'},{title:'CAG & Constitutional Audit',cat:'constitution'}]},
+  {title:"Trade, Commerce & Interstate",       chapters:[{title:'Freedom of Trade (Art. 301)',cat:'constitution'},{title:'Interstate Council',cat:'politics'}]},
+  {title:"Special Provisions for States",      chapters:[{title:'Articles 371–371J',cat:'constitution'},{title:'Language Protections',cat:'constitution'}]},
+  {title:"India's Constitutional Journey",     chapters:[{title:'Constituent Assembly Debates',cat:'history'},{title:'Treaty Powers & Int. Relations',cat:'politics'}]},
+];
+
 function getQuestions(cat,n=1){
   let pool=cat==='all'?Object.values(QUESTIONS).flat():(QUESTIONS[cat]||QUESTIONS.delhi_gk);
   return pool.slice().sort(()=>Math.random()-.5).slice(0,n);
@@ -613,7 +820,7 @@ function getRandomQ(cat='all'){return getQuestions(cat,1)[0];}
    CONSTANTS & CANVAS
    ═══════════════════════════════════════════════════════════════ */
 const TILE_SIZE=40;
-const MAP_W=300,MAP_H=300;
+const MAP_W=300,MAP_H=400;
 const canvas=document.getElementById('gameCanvas');
 const ctx=canvas.getContext('2d');
 const CAM_W=Math.floor(canvas.width/TILE_SIZE);  // 20
@@ -655,6 +862,9 @@ const C={
   DU_CLASS:'#fef9c3',DU_ADMIN:'#ef4444',
   MALL_WALL:'#064e3b',MALL_FLOOR:'#6ee7b7',MALL_DOOR:'#34d399',
   MAN_WALL:'#78350f',MAN_FLOOR:'#fffbeb',MAN_DOOR:'#f59e0b',
+  // Libraries
+  HOME_LIB_WALL:'#1a1a2e',HOME_LIB_FLOOR:'#16213e',HOME_LIB_DOOR:'#8b5cf6',
+  PARL_LIB_WALL:'#1c0a00',PARL_LIB_FLOOR:'#3b1500',PARL_LIB_DOOR:'#d97706',
 };
 
 const WALKABLE=new Set([
@@ -671,6 +881,8 @@ const WALKABLE=new Set([
   'DU_W_FLOOR','DU_W_DOOR',
   'MALL_FLOOR','MALL_DOOR',
   'MAN_FLOOR','MAN_DOOR',
+  'HOME_LIB_FLOOR','HOME_LIB_DOOR',
+  'PARL_LIB_FLOOR','PARL_LIB_DOOR',
 ]);
 
 /* ═══════════════════════════════════════════════════════════════
@@ -691,6 +903,13 @@ const DEFAULT_PLAYER={
   businesses:[],
   assets:[],
   lastLocation:'Residential Colony',
+  // New fields
+  jailVisitPermit:false,
+  jailVisitDay:-1,
+  homeLibBooksRead:[],
+  parlLibBooksRead:[],
+  momQuizDone:false,
+  introComplete:false,
 };
 let player={...DEFAULT_PLAYER};
 let currentUser='guest';
@@ -728,11 +947,14 @@ function buildMap(){
   fillRect(0,212,300,4,'ROAD');
   fillRect(0,280,300,4,'ROAD');
   // Vertical
-  fillRect(0,0,4,300,'ROAD');
-  fillRect(68,0,4,300,'ROAD');
-  fillRect(140,0,4,300,'ROAD');
-  fillRect(212,0,4,300,'ROAD');
-  fillRect(280,0,4,300,'ROAD');
+  fillRect(0,0,4,400,'ROAD');
+  fillRect(68,0,4,400,'ROAD');
+  fillRect(140,0,4,400,'ROAD');
+  fillRect(212,0,4,400,'ROAD');
+  fillRect(280,0,4,400,'ROAD');
+
+  // Southern horizontal road
+  fillRect(0,350,300,4,'ROAD');
 
   // ── PARLIAMENT  x[6–66], y[6–66] ──
   fillRect(6,6,60,60,'PARL_WALL');
@@ -855,6 +1077,60 @@ function buildMap(){
   fillRect(6,216,60,60,'PARK');
   fillRect(72,216,60,60,'PARK');
   fillRect(144,216,60,60,'PARK');
+
+  // ── HOME LIBRARY (carved from first park, Residential zone) ──
+  fillRect(8,218,48,52,'HOME_LIB_WALL');
+  fillRect(9,219,46,50,'HOME_LIB_FLOOR');
+  setCell(30,218,'HOME_LIB_DOOR'); setCell(31,218,'HOME_LIB_DOOR'); // north door
+  setCell(30,269,'HOME_LIB_DOOR'); setCell(31,269,'HOME_LIB_DOOR'); // south door
+
+  // ── PARLIAMENTARY LIBRARY WING (left wing inside Parliament) ──
+  fillRect(7,9,11,54,'PARL_LIB_WALL');   // bounding wall: x[7-17], y[9-62]
+  fillRect(8,10,9,52,'PARL_LIB_FLOOR'); // interior: x[8-16], y[10-61]
+  setCell(7,35,'PARL_LIB_FLOOR'); setCell(7,36,'PARL_LIB_FLOOR'); // west corridor
+  setCell(6,35,'PARL_DOOR'); setCell(6,36,'PARL_DOOR');           // west outer entrance
+  setCell(17,12,'PARL_LIB_DOOR'); setCell(17,13,'PARL_LIB_DOOR'); // north internal door
+  setCell(17,50,'PARL_LIB_DOOR'); setCell(17,51,'PARL_LIB_DOOR'); // south internal door
+
+  // ── 2ND DOORS for all major buildings ──
+  // Parliament  — west outer door already done above via PARL_DOOR at (6,35-36)
+  // Tihar Jail  — east door
+  setCell(137,16,'JAIL_DOOR'); setCell(137,17,'JAIL_DOOR');
+  // Police Station — north door (faces Jail gap area)
+  setCell(100,48,'POL_DOOR'); setCell(101,48,'POL_DOOR');
+  // Intellects Club — east door
+  setCell(65,100,'CLUB_DOOR'); setCell(65,101,'CLUB_DOOR');
+  // Library (inside Club) — west door
+  setCell(8,100,'LIB_DOOR'); setCell(8,101,'LIB_DOOR');
+  // DU North — west door
+  setCell(144,34,'DU_N_DOOR'); setCell(145,34,'DU_N_DOOR');
+  // DU East — west door
+  setCell(216,34,'DU_E_DOOR'); setCell(217,34,'DU_E_DOOR');
+  // DU West — east door
+  setCell(137,100,'DU_W_DOOR'); setCell(138,100,'DU_W_DOOR');
+  // DU South — west door
+  setCell(144,100,'DU_S_DOOR'); setCell(145,100,'DU_S_DOOR');
+  // Great Mall — west door
+  setCell(216,100,'MALL_DOOR'); setCell(217,100,'MALL_DOOR');
+  // Mall #2 — east door
+  setCell(65,175,'MALL_DOOR'); setCell(66,175,'MALL_DOOR');
+  // Player Home — east door
+  setCell(265,228,'DOOR');
+  // Mom's House — west door
+  setCell(262,227,'DOOR');
+
+  // ── SOUTHERN EXTENSION (300-400) ──
+  // More residential and parks
+  fillRect(6,284,60,60,'PARK');
+  fillRect(72,284,60,60,'PARK');
+  fillRect(144,284,60,60,'PARK');
+  fillRect(216,284,60,60,'PARK');
+  
+  // Extra residential houses in South-East
+  [[222,358],[234,358],[246,358],[258,358]].forEach(([x,y])=>{
+    fillRect(x,y,8,10,'WALL');
+    setCell(x+4,y,'DOOR'); // North entrance
+  });
 }
 
 buildMap();
@@ -864,6 +1140,7 @@ buildMap();
    ═══════════════════════════════════════════════════════════════ */
 const BUILDING_LABELS=[
   {t:'PARLIAMENT OF INDIA',x:36,y:5},
+  {t:'PARL. LIBRARY',x:12,y:7},
   {t:'TIHAR JAIL',x:105,y:5},
   {t:'POLICE STATION',x:105,y:47},
   {t:'DU NORTH CAMPUS',x:177,y:5},
@@ -877,6 +1154,7 @@ const BUILDING_LABELS=[
   {t:'YOUR HOME',x:258,y:219},
   {t:'FRIENDS\' COLONY',x:234,y:219},
   {t:'MOM\'S HOUSE',x:269,y:219},
+  {t:'HOME LIBRARY',x:30,y:217},
 ];
 
 /* ═══════════════════════════════════════════════════════════════
@@ -1025,6 +1303,20 @@ function buildNPCs(){
       isRoaming:true,roamTimer:Math.floor(Math.random()*30),
     });
   });
+
+  // Home Library Books (10 books — in Residential park zone)
+  HOME_LIB_BOOKS.forEach((book,i)=>{
+    const col=i%5, row=Math.floor(i/5);
+    const bx=13+col*8, by=228+row*15;
+    npcs.push({x:bx,y:by,color:'#fcd34d',name:'📖 '+book.title.slice(0,16),isHomeLibBook:true,bookIndex:i});
+  });
+
+  // Parliament Library Books (25 books — inside Parliamentary Library wing)
+  PARL_LIB_BOOKS.forEach((book,i)=>{
+    const col=i%2, row=Math.floor(i/2);
+    const bx=9+col*4, by=12+row*4;
+    npcs.push({x:bx,y:by,color:'#d97706',name:'📚 '+book.title.slice(0,12),isParlLibBook:true,bookIndex:i});
+  });
 }
 
 function range(a,b){const r=[];for(let i=a;i<b;i++)r.push(i);return r;}
@@ -1087,6 +1379,8 @@ function tickNPCs(){
    ═══════════════════════════════════════════════════════════════ */
 function getLocation(){
   const px=player.x,py=player.y;
+  // Parliamentary Library (check BEFORE Parliament)
+  if(px>=8&&px<17&&py>=10&&py<62)return'Parliamentary Library';
   if(px>=6&&px<66&&py>=6&&py<66)return'Parliament of India';
   if(px>=72&&px<138&&py>=6&&py<44)return'Tihar Jail';
   if(px>=72&&px<138&&py>=48&&py<66)return'Police Station';
@@ -1099,7 +1393,10 @@ function getLocation(){
   if(px>=6&&px<66&&py>=144&&py<210)return'The City Mall';
   if(px>=72&&px<278&&py>=144&&py<210)return'Mansions Row';
   if(px>=214&&px<280&&py>=216&&py<278)return'Residential Colony';
+  // Home Library (check BEFORE generic City Park)
+  if(px>=8&&px<56&&py>=218&&py<270)return'Neighbourhood Library';
   if(px>=6&&px<210&&py>=216&&py<278)return'City Park';
+  if(py>=280) return 'South Delhi Extension';
   return'New Delhi Streets';
 }
 
@@ -1196,8 +1493,8 @@ window.addEventListener('keydown',e=>{
     showDialogue("It's someone else's house. You can't enter.");return;
   }
 
-  if(tile==='JAIL_DOOR'&&!player.inJail){
-    showDialogue("Tihar Jail: Restricted area. Police escort required.");return;
+  if(tile==='JAIL_DOOR'){
+    handleJailGate();return;
   }
 
   // Check NPC collision
@@ -1242,6 +1539,13 @@ function checkInteraction(){
   if(npc.isFriend){startTicTacToe(npc);return;}
   if(npc.isShop){openShopMenu();return;}
   if(npc.isShop2){openShopMenu();return;}
+  if(npc.isHomeLibBook){openBook(npc.bookIndex,'home');return;}
+  if(npc.isParlLibBook){
+    if(!player.hasClubMembership&&!player.isMp){
+      showDialogue('Parliamentary Library: Access requires Club VIP Membership or MP status.\n\nJoin the Intellects Club to earn access!');return;
+    }
+    openBook(npc.bookIndex,'parliament');return;
+  }
   if(npc.isPrisonerRunaway){handlePrisonerEncounter(npc);return;}
 }
 
@@ -1281,6 +1585,7 @@ function sleep(){
 
   player.day++;
   player.parliamentVisitsToday=0;
+  player.jailVisitPermit=false; // Permit expires at end of each day
 
   // Refresh minister questions daily
   npcs.forEach(n=>{if(n.isMinister){n.q=getRandomQ(n.minCat);n.debated=false;}});
@@ -1334,12 +1639,182 @@ function sleep(){
 }
 
 function handleMom(){
+  if(!player.introComplete) {
+    startIntroCutscene();
+    return;
+  }
+
+  // After reading first book logic
+  if(player.homeLibBooksRead.length > 0 && !player.momQuizDone) {
+    startMomQuiz();
+    return;
+  }
+
   if(player.money<200){
     player.money+=500;
     showDialogue('Mom: Here beta, ₹500 for emergency! Study hard na! 💕');
     updateHUD();
   } else {
-    showDialogue('Mom: You have enough money beta. Go study! Come home to sleep when tired.');
+    showDialogue('Mom: Stay focused on your studies, beta! A library is a temple of knowledge.');
+  }
+}
+
+let introStep = 0;
+const introLines = [
+  "Mom: Rise and shine, beta! Today is a big day for your education.",
+  "Mom: Before you explore the city, I want to take you to our Neighbourhood Library.",
+  "Mom: Knowledge is the greatest weapon. Read at least one book there.",
+  "Mom: I will be waiting for you to see what you have learned!",
+  "Mom: Let's go! (She points towards the park area to the west)."
+];
+
+function startIntroCutscene() {
+  introStep = 0;
+  gameState = 'CUTSCENE';
+  document.getElementById('intro-modal').style.display = 'flex';
+  nextIntroLine();
+}
+
+function nextIntroLine() {
+  if(introStep >= introLines.length) {
+    document.getElementById('intro-modal').style.display = 'none';
+    gameState = 'PLAYING';
+    player.introComplete = true;
+    showToast("📍 Goal: Visit the Neighbourhood Library & read a book!");
+    return;
+  }
+  document.getElementById('intro-text').innerText = introLines[introStep];
+  introStep++;
+}
+
+document.getElementById('intro-next-btn').onclick = nextIntroLine;
+
+function startMomQuiz() {
+  const confirmBtn = _makeBtn("📝 Start Mom's Quiz", () => {
+    // Pick 3 random IDs from the book's categories or generic
+    const bookIdx = player.homeLibBooksRead[0];
+    const book = HOME_LIB_BOOKS[bookIdx];
+    const cat = book.chapters[0].cat;
+    const qs = getQuestions(cat, 3);
+    
+    currentOpp = { _questions: qs, _idx: 0, _correct: 0 };
+    debateType = 'MOM_QUIZ';
+    closeModals();
+    loadQuestion(qs[0]);
+    document.getElementById('debate-title').innerText = "👩‍👦 MOM'S QUIZ (1/3)";
+    debateModal.style.display = 'flex';
+    gameState = 'DEBATE';
+  });
+  
+  const opt = document.getElementById('debate-options');
+  opt.innerHTML = '';
+  opt.appendChild(confirmBtn);
+  document.getElementById('debate-title').innerText = "👩‍👦 MOM'S TEST";
+  document.getElementById('debate-question').innerText = "Mom: So, you read a book! Let me see if you actually understood anything. Answer 1 out of 3 correctly and I'll tell you about something special!";
+  document.getElementById('wager-section').style.display = 'none';
+  document.getElementById('cancel-debate-btn').style.display = 'block';
+  debateModal.style.display = 'flex';
+}
+
+/* ── BOOK SYSTEM ── */
+window.openBook = function(idx, type) {
+  const book = type==='home' ? HOME_LIB_BOOKS[idx] : PARL_LIB_BOOKS[idx];
+  document.getElementById('book-modal-title').innerText = "📖 " + book.title;
+  document.getElementById('book-modal-sub').innerText = type==='home' ? "Neighbourhood Library" : "Parliamentary Library Branch";
+  
+  const list = document.getElementById('book-chapter-list');
+  list.innerHTML = "";
+  document.getElementById('book-chapter-content').style.display = "none";
+  list.style.display = "flex";
+  document.getElementById('book-btns-row').style.display = "flex";
+
+  book.chapters.forEach((ch, ci) => {
+    const btn = document.createElement('button');
+    btn.className = "btn gold";
+    btn.style.width = "100%";
+    btn.innerText = `Chapter ${ci+1}: ${ch.title}`;
+    btn.onclick = () => readChapter(idx, ci, type);
+    list.appendChild(btn);
+  });
+
+  gameState = 'MENU';
+  document.getElementById('book-modal').style.display = 'flex';
+};
+
+function readChapter(bIdx, cIdx, type) {
+  const book = type==='home' ? HOME_LIB_BOOKS[bIdx] : PARL_LIB_BOOKS[bIdx];
+  const chapter = book.chapters[cIdx];
+  
+  document.getElementById('book-chapter-list').style.display = "none";
+  document.getElementById('book-btns-row').style.display = "none";
+  const content = document.getElementById('book-chapter-content');
+  content.style.display = "flex";
+  document.getElementById('book-chap-title').innerText = chapter.title;
+  
+  const qaDiv = document.getElementById('book-qas');
+  qaDiv.innerHTML = "";
+  
+  // Fetch 5 questions for this category
+  const qs = getQuestions(chapter.cat, 5);
+  qs.forEach(q => {
+    const d = document.createElement('div');
+    d.className = "book-qa";
+    d.innerHTML = `<p class="bq">Q: ${q.q}</p><p class="ba">A: ${q.o[q.a]}</p>`;
+    qaDiv.appendChild(d);
+  });
+
+  // Track as read
+  if(type==='home' && !player.homeLibBooksRead.includes(bIdx)) player.homeLibBooksRead.push(bIdx);
+  if(type==='parliament' && !player.parlLibBooksRead.includes(bIdx)) player.parlLibBooksRead.push(bIdx);
+  updateHUD();
+}
+
+window.backToBookList = function() {
+  document.getElementById('book-chapter-content').style.display = "none";
+  document.getElementById('book-chapter-list').style.display = "flex";
+  document.getElementById('book-btns-row').style.display = "flex";
+};
+
+/* ── JAIL SYSTEM ── */
+function handleJailGate() {
+  const opt = document.getElementById('debate-options');
+  opt.innerHTML = '';
+  document.getElementById('wager-section').style.display = 'none';
+  document.getElementById('cancel-debate-btn').style.display = 'block';
+  document.getElementById('debate-title').innerText = '⛓ TIHAR JAIL GATE';
+
+  if(player.inJail) {
+    document.getElementById('debate-question').innerText = "Guard: You are serving time. You cannot leave without completing your sentence!";
+    return;
+  }
+
+  if(player.jailVisitPermit) {
+    document.getElementById('debate-question').innerText = "Guard: Permission verified. You may enter the visiting area today.";
+    opt.appendChild(_makeBtn("👣 Enter Jail", () => {
+      // Small teleport or just unlock? Moving player inside.
+      player.x = 105; player.y = 15;
+      closeModals();
+      showToast("Entering Jail...");
+    }));
+  } else {
+    document.getElementById('debate-question').innerText = "Guard: HALT! Restricted area. You need either a Jail Visit Permit from Inspector Singh or pay a ₹50,000 security penalty if you have a criminal record.";
+    opt.appendChild(_makeBtn("👮 Get Permit from Police Hub", closeModals));
+    opt.appendChild(_makeBtn("💰 Pay ₹50,000 Penalty", payJailPenalty));
+  }
+  
+  gameState = 'GUARD_PROMPT';
+  debateModal.style.display = 'flex';
+}
+
+function payJailPenalty() {
+  if(player.money >= 50000) {
+    player.money -= 50000;
+    player.jailVisitPermit = true;
+    updateHUD();
+    closeModals();
+    showDialogue("Guard: Fine paid. Penalty cleared for today. You may enter.");
+  } else {
+    showModalError('modal-error', "Insufficient funds! Need ₹50,000.");
   }
 }
 
@@ -1419,36 +1894,60 @@ function handlePolice(){
   document.getElementById('wager-section').style.display='none';
   document.getElementById('cancel-debate-btn').style.display='block';
 
+  document.getElementById('debate-title').innerText='👮 POLICE STATION';
+  
+  // Basic info always
+  let baseMsg = `Inspector Singh: Welcome, ${player.isMp?'MP ':''} citizen!\n`;
+  if(player.jailVisitPermit) baseMsg += "✅ Jail Visit Permit: ACTIVE (Today)\n";
+  else baseMsg += "❌ Jail Visit Permit: INACTIVE\n";
+
   if(!player.prisonerSeenNews){
-    document.getElementById('debate-title').innerText='👮 POLICE STATION';
-    document.getElementById('debate-question').innerHTML=
-      'Inspector Singh: Everything is peaceful. Come back if you hear news of a crime.';
-    gameState='GUARD_PROMPT';debateModal.style.display='flex';return;
+    document.getElementById('debate-question').innerHTML= baseMsg + '\n"Everything is peaceful. Come back if you hear news of a crime."';
+  } else if(player.prisonerReported){
+    document.getElementById('debate-question').innerHTML= baseMsg + `\n"Thanks for your cooperation! Keep an eye out for that prisoner!"`;
+  } else {
+    document.getElementById('debate-question').innerHTML= baseMsg + `\n"A dangerous prisoner broke out! Report him or help us interrogate suspects for rewards."`;
+    opt.appendChild(_makeBtn('⚔ Start Interrogation (Pistol/MP)',() => startPoliceInterrogation('reward')));
   }
 
-  if(player.prisonerReported){
-    document.getElementById('debate-title').innerText='👮 POLICE STATION';
-    document.getElementById('debate-question').innerHTML=
-      `Inspector Singh: Thanks for your cooperation, ${player.isMp?'MP ':''} citizen!\n${player.hasPistol?'Your pistol license is active.':'Keep an eye out for that prisoner!'}\nMP Status: ${player.isMp?'✅ Active':'❌ Not yet granted'}`;
-    gameState='GUARD_PROMPT';debateModal.style.display='flex';return;
+  // Permitting system
+  if(!player.jailVisitPermit) {
+    opt.appendChild(_makeBtn('⛓ Seek Tihar Jail Permit', () => {
+      opt.innerHTML = '';
+      document.getElementById('debate-question').innerText = "Officer: You want access to Tihar? Choose your path to prove your intent:\n\n1. Debate Path: Correct 11/11 questions (Hard)\n2. Interrogation Path: Correct 4/5 questions (Normal)";
+      opt.appendChild(_makeBtn('📚 11 Question Debate (Path A)', () => startJailPermitPath('debate')));
+      opt.appendChild(_makeBtn('🚔 4/5 Interrogation (Path B)', () => startJailPermitPath('interrog')));
+    }));
   }
 
-  // Start prisoner interrogation
-  document.getElementById('debate-title').innerText='🚨 PRISONER ESCAPE REPORT';
-  document.getElementById('debate-question').innerHTML=
-    'Inspector Singh: We need your help! A dangerous prisoner broke out of Tihar.\nAnswer our 5 interrogation questions to qualify for government rewards.\n\nAnswering 3+ correctly unlocks:\n🔫 Licensed Pistol | 🏛 Youngest MP Title | 💰 ₹5,000/day stipend\n\nReady?';
+  gameState='GUARD_PROMPT';debateModal.style.display='flex';
+}
 
-  const startBtn=_makeBtn('⚔ Start Interrogation',()=>{
-    currentOpp={_questions:getQuestions('delhi_gk',5).concat(getQuestions('history',0)),_idx:0,_correct:0};
-    const qs=getQuestions('delhi_gk',3).concat(getQuestions('history',2));
-    currentOpp._questions=qs;
-    debateType='POLICE_INTERROG';
-    opt.innerHTML='';
+function startPoliceInterrogation(type) {
+  const qs=getQuestions('delhi_gk',3).concat(getQuestions('history',2));
+  currentOpp={_questions:qs,_idx:0,_correct:0};
+  debateType='POLICE_INTERROG';
+  document.getElementById('debate-options').innerHTML='';
+  loadQuestion(qs[0]);
+  document.getElementById('debate-title').innerText='👮 INTERROGATION (1/5)';
+  gameState='DEBATE';
+}
+
+function startJailPermitPath(method) {
+  if(method === 'debate') {
+    const qs = getQuestions('politics', 11);
+    currentOpp = { _questions: qs, _idx: 0, _correct: 0 };
+    debateType = 'JAIL_PERMIT_DEBATE';
     loadQuestion(qs[0]);
-    document.getElementById('debate-title').innerText='👮 INTERROGATION (1/5)';
-  });
-  opt.appendChild(startBtn);
-  gameState='DEBATE';debateModal.style.display='flex';
+    document.getElementById('debate-title').innerText = '⚖ JAIL PERMIT DEBATE (1/11)';
+  } else {
+    const qs = getQuestions('delhi_gk', 5);
+    currentOpp = { _questions: qs, _idx: 0, _correct: 0 };
+    debateType = 'JAIL_PERMIT_INTERROG';
+    loadQuestion(qs[0]);
+    document.getElementById('debate-title').innerText = '👮 JAIL PERMIT INTERROG (1/5)';
+  }
+  gameState = 'DEBATE';
 }
 
 function spawnRunawayPrisoner(){
@@ -1801,6 +2300,101 @@ window.resolveDebate=function(selected,correct){
       title.innerHTML="<span style='color:#ef4444'>❌ LOST</span>";
       desc.innerText=`You lost the debate.\nLost: ₹${(currentWager-refund).toLocaleString('en-IN')}\nReturned (compassion): ₹${refund.toLocaleString('en-IN')}`;
     }
+  }
+
+  // MOM_QUIZ special flow
+  if(debateType==='MOM_QUIZ'){
+    if(win)currentOpp._correct++;
+    currentOpp._idx++;
+    title.innerHTML=win?"<span style='color:#4ade80'>✅ CORRECT!</span>":"<span style='color:#ef4444'>❌ WRONG</span>";
+    desc.innerText=`Mom's Quiz: ${currentOpp._correct}/${currentOpp._idx} correct\nQuestions remaining: ${3-currentOpp._idx}`;
+
+    if(currentOpp._idx<3){
+      gameState='RESULT_CONTINUE'; resultModal.style.display='flex';
+      const contBtn=resultModal.querySelector('.btn');
+      if(contBtn)contBtn.onclick=()=>{
+        resultModal.style.display='none'; contBtn.onclick=window.closeModals;
+        const nextQ=currentOpp._questions[currentOpp._idx];
+        document.getElementById('debate-title').innerText=`👩‍👦 MOM'S QUIZ (${currentOpp._idx+1}/3)`;
+        loadQuestion(nextQ);debateModal.style.display='flex';
+        gameState='DEBATE';
+      };
+      return;
+    }
+    // Final result
+    const passed=currentOpp._correct>=1;
+    player.momQuizDone=true;
+    if(passed){
+      player.xp+=200;
+      title.innerHTML="<span style='color:#facc15'>🌟 PROUD MOM MOMENT!</span>";
+      desc.innerText=`You scored ${currentOpp._correct}/3!\n\nMom: I'm so proud of you, beta! You actually studied. Since you are so bright, you should visit the INTELLECTS CLUB in the city. Members there get access to the high-stakes debate culture and even the Parliament wing!\n\n⭐ +200 XP`;
+    } else {
+      title.innerHTML="<span style='color:#f97316'>👩‍👦 DISAPPOINTED MOM</span>";
+      desc.innerText=`You scored ${currentOpp._correct}/3. Mom: Beta, I expected more. Go back to the library and actually read the chapters! Knowledge is the only way to succeed.`;
+    }
+    updateHUD();resultModal.style.display='flex';gameState='RESULT';return;
+  }
+
+  // JAIL PERMIT DEBATE flow
+  if(debateType==='JAIL_PERMIT_DEBATE'){
+    if(win)currentOpp._correct++;
+    currentOpp._idx++;
+    title.innerHTML=win?"<span style='color:#4ade80'>✅ CORRECT!</span>":"<span style='color:#ef4444'>❌ WRONG</span>";
+    desc.innerText=`Permit Debate: ${currentOpp._correct}/${currentOpp._idx} correct (Need 11/11 to pass)`;
+
+    if(win && currentOpp._idx<11){
+      gameState='RESULT_CONTINUE'; resultModal.style.display='flex';
+      const contBtn=resultModal.querySelector('.btn');
+      if(contBtn)contBtn.onclick=()=>{
+        resultModal.style.display='none'; contBtn.onclick=window.closeModals;
+        const nextQ=currentOpp._questions[currentOpp._idx];
+        document.getElementById('debate-title').innerText=`⚖ JAIL PERMIT DEBATE (${currentOpp._idx+1}/11)`;
+        loadQuestion(nextQ);debateModal.style.display='flex';
+        gameState='DEBATE';
+      };
+      return;
+    }
+    // Final check
+    if(currentOpp._correct === 11) {
+      player.jailVisitPermit = true;
+      title.innerHTML="<span style='color:#4ade80'>📜 PERMIT GRANTED!</span>";
+      desc.innerText=`Incredible! A perfect 11/11. Inspector Singh: "Your arguments are indisputable. Here is your Tihar Jail Visit Permit for today."`;
+    } else {
+      title.innerHTML="<span style='color:#ef4444'>❌ PERMIT DENIED</span>";
+      desc.innerText=`You missed a question. For the Debate Path, we require absolute perfection. You can try the Interrogation path or come back tomorrow.`;
+    }
+    updateHUD();resultModal.style.display='flex';gameState='RESULT';return;
+  }
+
+  // JAIL PERMIT INTERROG flow
+  if(debateType==='JAIL_PERMIT_INTERROG'){
+    if(win)currentOpp._correct++;
+    currentOpp._idx++;
+    title.innerHTML=win?"<span style='color:#4ade80'>✅ CORRECT!</span>":"<span style='color:#ef4444'>❌ WRONG</span>";
+    desc.innerText=`Permit Interrog: ${currentOpp._correct}/${currentOpp._idx} correct (Need 4/5 to pass)`;
+
+    if(currentOpp._idx<5){
+      gameState='RESULT_CONTINUE'; resultModal.style.display='flex';
+      const contBtn=resultModal.querySelector('.btn');
+      if(contBtn)contBtn.onclick=()=>{
+        resultModal.style.display='none'; contBtn.onclick=window.closeModals;
+        const nextQ=currentOpp._questions[currentOpp._idx];
+        document.getElementById('debate-title').innerText=`👮 JAIL PERMIT INTERROG (${currentOpp._idx+1}/5)`;
+        loadQuestion(nextQ);debateModal.style.display='flex';
+        gameState='DEBATE';
+      };
+      return;
+    }
+    // Final result
+    if(currentOpp._correct >= 4) {
+      player.jailVisitPermit = true;
+      title.innerHTML="<span style='color:#4ade80'>📜 PERMIT GRANTED!</span>";
+      desc.innerText=`Success! ${currentOpp._correct}/5 correct. Inspector Singh: "You've answered well enough. Here is your Tihar Jail Visit Permit for today."`;
+    } else {
+      title.innerHTML="<span style='color:#ef4444'>❌ PERMIT DENIED</span>";
+      desc.innerText=`You scored ${currentOpp._correct}/5. We requires 4 correct answers for a security permit. Try again when you've studied more!`;
+    }
+    updateHUD();resultModal.style.display='flex';gameState='RESULT';return;
   }
 
   checkLevelUp();updateHUD();
@@ -2570,7 +3164,12 @@ function startGame(){
   updateHUD();
   canvas.focus();
   requestAnimationFrame(gameLoop);
-  showToast('🎮 Welcome to Delhi Diaries: Ultimate Edition!');
+  
+  if(!player.introComplete) {
+    setTimeout(startIntroCutscene, 1000);
+  } else {
+    showToast('🎮 Welcome to Delhi Diaries: Ultimate Edition!');
+  }
 }
 
 // Auto-register Enter key for cheat input
